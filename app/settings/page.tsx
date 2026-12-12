@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { AppHeader } from "@/components/AppHeader";
 import { SettingsSkeleton } from "@/components/ui/Skeleton";
+import { readLastOrg } from "@/lib/hash-route";
 
 interface Organization {
   id: string;
@@ -97,7 +98,12 @@ export default function SettingsPage() {
 
         setOrganizations(loadedOrganizations);
 
-        const selectedOrganizationId = loadedOrganizations[0]?.id ?? null;
+        // Son kullanılan organizasyonu (varsa) önce seç
+        const lastOrg = readLastOrg();
+        const selectedOrganizationId =
+          (lastOrg && loadedOrganizations.some((org) => org.id === lastOrg) ? lastOrg : null) ??
+          loadedOrganizations[0]?.id ??
+          null;
         setActiveOrganizationId(selectedOrganizationId);
 
         if (!selectedOrganizationId) {

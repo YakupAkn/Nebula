@@ -26,6 +26,8 @@ import {
   closeOverlay,
   readLastProject,
   writeLastProject,
+  readLastOrg,
+  writeLastOrg,
   readAuthErrorFromUrl,
   clearAuthErrorFromUrl,
   readPendingInvite,
@@ -219,19 +221,34 @@ export default function Home() {
       .from("organization_members")
       .select("organization_id")
       .eq("user_id", userId)
-      .limit(1)
-      .maybeSingle();
+      .order("created_at", { ascending: true });
 
     if (error) {
       console.error("Organizasyon kontrolünde hata:", error.message);
     }
 
-    if (data) {
-      setOrganizationId(data.organization_id);
+    const ids = (data ?? []).map((row) => row.organization_id).filter(Boolean);
+
+    if (ids.length > 0) {
+      // Öncelik: adresteki organizasyon → son kullanılan → ilk üyelik
+      const preferred = route.organizationId && ids.includes(route.organizationId) ? route.organizationId : null;
+      const last = readLastOrg();
+      const chosen = preferred ?? (last && ids.includes(last) ? last : ids[0]);
+      setOrganizationId(chosen);
+      writeLastOrg(chosen);
     } else {
       setOrganizationId(null);
+      writeLastOrg(null);
     }
     setOrgCheckLoading(false);
+  };
+
+  const handleOrganizationChange = (nextOrganizationId: string) => {
+    setOrganizationId(nextOrganizationId);
+    setValidProjectId(null);
+    writeLastOrg(nextOrganizationId);
+    writeLastProject(null);
+    navigate({ view: "projeler", organizationId: nextOrganizationId });
   };
 
   const sessionUserId = session?.user.id ?? null;
@@ -413,7 +430,7 @@ export default function Home() {
 
     const last = readLastProject();
     navigate(
-      last ? { view: "pano", projectId: last } : { view: "projeler" },
+      last ? { view: "pano", projectId: last } : { view: "projeler", organizationId },
       { replace: true }
     );
   }, [authLoading, session, orgCheckLoading, organizationId, route.view, route.projectId, route.inviteToken]);
@@ -450,13 +467,14 @@ export default function Home() {
           if (cancelled) return;
           if (membership) {
             setOrganizationId(data.organization_id);
+            writeLastOrg(data.organization_id);
             setValidProjectId(target);
             writeLastProject(target);
             return;
           }
         }
         writeLastProject(null);
-        navigate({ view: "projeler" }, { replace: true });
+        navigate({ view: "projeler", organizationId }, { replace: true });
       });
 
     return () => {
@@ -650,6 +668,8 @@ export default function Home() {
         session={session}
         organizationId={organizationId}
         onProjectSelected={handleProjectSelected}
+        onOrganizationChange={handleOrganizationChange}
+        preferredOrganizationId={route.organizationId}
       />
     );
   }
@@ -701,7 +721,7 @@ export default function Home() {
 
             <div className="flex items-center gap-1 md:gap-2 shrink-0">
               <button
-                onClick={() => navigate({ view: "projeler" })}
+                onClick={() => navigate({ view: "projeler", organizationId })}
                 className="hidden sm:inline-flex text-xs text-ink-muted hover:text-brand font-semibold px-3 py-2 rounded-lg hover:bg-brand-soft transition-all"
                 title="Proje Değiştir"
               >
@@ -742,7 +762,7 @@ export default function Home() {
           {/* Mobilde Projeler / Üyeler erişimi */}
           <div className="sm:hidden flex items-center gap-2 px-4 pb-3">
             <button
-              onClick={() => navigate({ view: "projeler" })}
+              onClick={() => navigate({ view: "projeler", organizationId })}
               className="text-xs text-ink-muted hover:text-brand font-semibold px-3 py-1.5 rounded-lg hover:bg-brand-soft transition-all border border-line"
             >
               Projeler
