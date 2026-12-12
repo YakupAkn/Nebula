@@ -1,0 +1,24 @@
+# Notlar
+
+## Ortam / araç kısıtları
+
+- Proje yolu `C:\Users\yakup\Şablonlar\nebula` (Türkçe karakter içeriyor). `next build` Turbopack ile
+  `start byte index 1 is not a char boundary` hatasıyla panikliyor. Doğrulama **`npx next build --webpack`** ile yapılıyor.
+  Turbopack hatası uygulama kodundan bağımsız; yol ASCII olan bir dizine taşınırsa Turbopack de çalışır.
+- `npm run lint` (`next lint`) bu Next sürümünde kaldırılmış olabilir; lint yerine `npx tsc --noEmit` + build kullanılıyor.
+
+## Supabase
+
+- Talimat gereği Supabase'e hiçbir yazma yapılmadı (MCP read-only, CLI/migration uygulanmadı).
+- Yeni şema `supabase/migrations/` altında SQL olarak duruyor; **kullanıcı tarafından uygulanmalı**.
+
+## Kararlar
+
+- Tema: `next-themes` (zaten bağımlılıkta), `storageKey: "nebula-theme"`, varsayılan `system`.
+  Eski landing sayfasının `localStorage("theme")` değeri geriye dönük okunur.
+- Renk sistemi: `globals.css` içinde semantik tokenlar (`surface`, `line`, `ink`, `brand`, `success`, `warn`, `danger`).
+  Açık tema değerleri mevcut slate/indigo tonlarıyla aynı seçildi → tasarım dili korunur, koyu temada otomatik eşleşir.
+- Giriş (Login) ekranı bilinçli olarak her iki temada koyu tasarım; oraya tema anahtarı konmadı (tasarım bozulmasın).
+- Sürükle-bırak: `PointerSensor` korunur, ek olarak `KeyboardSensor` + `sortableKeyboardCoordinates` eklendi.
+  Kartlar ayrıca Enter/Space ile açılır (dnd-kit klavye dinleyicisi ile çakışmaması için Space yerine Enter kullanılıyor).
+- Alt birim (bölüm) tablosu uygulanmamışsa arayüz düz proje listesine düşer (42P01/42703 yakalanır).
