@@ -43,10 +43,17 @@ export function Modal({
   const descriptionId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
   const restoreRef = useRef<HTMLElement | null>(null);
+  const closeRef = useRef(onClose);
+  const dismissibleRef = useRef(dismissible);
+
+  useEffect(() => {
+    closeRef.current = onClose;
+    dismissibleRef.current = dismissible;
+  });
 
   const handleClose = useCallback(() => {
-    if (dismissible) onClose();
-  }, [dismissible, onClose]);
+    if (dismissibleRef.current) closeRef.current();
+  }, []);
 
   useEffect(() => {
     if (!open) return;
