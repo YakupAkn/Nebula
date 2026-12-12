@@ -5,6 +5,9 @@ import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { AppHeader } from "@/components/AppHeader";
 import { MembersSkeleton } from "@/components/ui/Skeleton";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+
+const ROLE_LABEL: Record<string, string> = { owner: "Sahip", admin: "Yönetici", member: "Üye", viewer: "İzleyici" };
 
 interface MemberRow {
   id: string;
@@ -148,29 +151,37 @@ export default function MembersPage() {
     fetchMembers(organizationId);
   };
 
-  const handleRemoveMember = async (memberId: string, userId: string, name: string) => {
-    if (userId === sessionUserId) {
-      setStatus({ type: "error", text: "Kendi üyeliğinizi çıkaramazsınız." });
-      return;
-    }
+  const [removeTarget, setRemoveTarget] = useState<MemberRow | null>(null);
+  const [removeBusy, setRemoveBusy] = useState(false);
 
-    const confirmed = window.confirm(`${name} isimli üyeyi organizasyondan çıkarmak istediğinize emin misiniz?`);
-    if (!confirmed) return;
+  const handleRemoveMember = async () => {
+    if (!removeTarget || !organizationId) return;
+    setRemoveBusy(true);
 
-    const { data, error } = await supabase.rpc("remove_org_member", { member_row_id: memberId });
-    const removeResult = (data as { status?: string } | null)?.status;
+    try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const token = sessionData.session?.access_token;
+      if (!token) throw new Error("Oturum bulunamadı.");
 
-    if (error || removeResult !== "removed") {
+      const response = await fetch(
+        `/api/org/members?org=${encodeURIComponent(organizationId)}&member=${encodeURIComponent(removeTarget.id)}`,
+        { method: "DELETE", headers: { Authorization: `Bearer ${token}` } }
+      );
+      const body = (await response.json().catch(() => null)) as { error?: string } | null;
+      if (!response.ok) throw new Error(body?.error ?? "Üye çıkarılamadı.");
+
+      setMembers((prev) => prev.filter((member) => member.id !== removeTarget.id));
+      setStatus({ type: "success", text: "Üye organizasyondan çıkarıldı." });
+      setRemoveTarget(null);
+    } catch (err) {
       setStatus({
         type: "error",
-        text: removeResult === "forbidden" ? "Üye çıkarmak için organizasyon sahibi olmalısınız." : "Üye çıkarılırken bir hata oluştu.",
+        text: err instanceof Error ? err.message : "Üye çıkarılamadı.",
       });
-      if (error) console.error(error);
-      return;
+      setRemoveTarget(null);
+    } finally {
+      setRemoveBusy(false);
     }
-
-    setMembers((prev) => prev.filter((member) => member.id !== memberId));
-    setStatus({ type: "success", text: "Üye organizasyondan çıkarıldı." });
   };
 
   const getInitials = (fullName: string | null) => {
@@ -190,6 +201,8 @@ export default function MembersPage() {
     member: "bg-surface-3 text-ink-muted",
     viewer: "bg-warn-soft text-warn",
   };
+
+  const isOwner = members.some((member) => member.user_id === sessionUserId && member.role === "owner");
 
   if (loading) {
     return <MembersSkeleton />;
@@ -316,11 +329,12 @@ export default function MembersPage() {
                         <span className={`rounded-full px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.12em] ${roleStyles[member.role] ?? "bg-surface-3 text-ink-muted"}`}>
                           {member.role}
                         </span>
-                        {member.user_id !== sessionUserId && (
+                        {isOwner && member.user_id !== sessionUserId && (
                           <button
                             type="button"
-                            onClick={() => handleRemoveMember(member.id, member.user_id, member.profiles?.full_name || member.email || "Kullanıcı")}
+                            onClick={() => setRemoveTarget(member)}
                             className="rounded-lg border border-danger-line bg-danger-soft px-2.5 py-1.5 text-xs font-semibold text-danger transition hover:bg-danger-soft"
+                            aria-label={`${member.profiles?.full_name || member.email || "Kullanıcı"} üyesini çıkar`}
                           >
                             Çıkar
                           </button>
@@ -334,6 +348,23 @@ export default function MembersPage() {
           </div>
         )}
       </main>
+
+      <ConfirmDialog
+        open={Boolean(removeTarget)}
+        title="Üyeyi çıkar"
+        description={
+          removeTarget
+            ? `${removeTarget.profiles?.full_name || removeTarget.email || "Bu kullanıcı"} organizasyondan ve organizasyon projelerinden çıkarılacak. Bu işlem geri alınamaz.`
+            : undefined
+        }
+        confirmLabel="Üyeyi çıkar"
+        busy={removeBusy}
+        onCancel={() => {
+          if (removeBusy) return;
+          setRemoveTarget(null);
+        }}
+        onConfirm={handleRemoveMember}
+      />
     </div>
   );
 }

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { buildInviteUrl } from "@/lib/hash-route";
 import { Modal } from "@/components/ui/Modal";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 
 interface OrgMembersProps {
   organizationId: string;
@@ -37,6 +38,14 @@ export function OrgMembers({ organizationId, projectId, onClose }: OrgMembersPro
   const [members, setMembers] = useState<OrgMemberRow[]>([]);
   const [membersLoading, setMembersLoading] = useState(true);
   const [membersError, setMembersError] = useState(false);
+  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
+  const [removeTarget, setRemoveTarget] = useState<OrgMemberRow | null>(null);
+  const [removeBusy, setRemoveBusy] = useState(false);
+  const [removeError, setRemoveError] = useState<string | null>(null);
+
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => setCurrentUserId(data.user?.id ?? null));
+  }, []);
 
   const loadMembers = useCallback(async () => {
     const { data, error } = await supabase.rpc("get_org_members", { org_id: organizationId });
@@ -159,6 +168,35 @@ export function OrgMembers({ organizationId, projectId, onClose }: OrgMembersPro
     loadMembers();
   };
 
+  const handleRemoveMember = async () => {
+    if (!removeTarget) return;
+    setRemoveBusy(true);
+    setRemoveError(null);
+
+    try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const token = sessionData.session?.access_token;
+      if (!token) throw new Error("Oturum bulunamadı.");
+
+      const response = await fetch(
+        `/api/org/members?org=${encodeURIComponent(organizationId)}&member=${encodeURIComponent(removeTarget.id)}`,
+        { method: "DELETE", headers: { Authorization: `Bearer ${token}` } }
+      );
+
+      const body = (await response.json().catch(() => null)) as { error?: string } | null;
+      if (!response.ok) {
+        throw new Error(body?.error ?? "Üye çıkarılamadı.");
+      }
+
+      setMembers((prev) => prev.filter((member) => member.id !== removeTarget.id));
+      setRemoveTarget(null);
+    } catch (err) {
+      setRemoveError(err instanceof Error ? err.message : "Üye çıkarılamadı.");
+    } finally {
+      setRemoveBusy(false);
+    }
+  };
+
   const statusMessage =
     status === "not_found"
       ? { tone: "danger", text: "Bu e-posta ile kayıtlı bir kullanıcı bulunamadı. Önce kişinin giriş yapması gerekiyor." }
@@ -178,10 +216,18 @@ export function OrgMembers({ organizationId, projectId, onClose }: OrgMembersPro
     success: "text-success",
   } as const;
 
+  const isOwner = members.some((m) => m.user_id === currentUserId && m.role === "owner");
+
   return (
-    <Modal open onClose={onClose} title="Üyeler" widthClass="max-w-md">
+    <>
+      <Modal open onClose={onClose} title="Üyeler" widthClass="max-w-md">
       <div className="p-6">
         <section aria-labelledby="org-members-list-title" className="mb-5">
+          {removeError && (
+            <p className="mb-2 rounded-lg border border-danger-line bg-danger-soft px-3 py-2 text-xs font-medium text-danger" role="alert">
+              {removeError}
+            </p>
+          )}
           <h3 id="org-members-list-title" className="text-xs font-bold text-ink-muted uppercase tracking-wider mb-2">
             Organizasyon üyeleri {!membersLoading && !membersError ? `(${members.length})` : ""}
           </h3>
@@ -222,9 +268,24 @@ export function OrgMembers({ organizationId, projectId, onClose }: OrgMembersPro
                         )}
                       </div>
                     </div>
-                    <span className="shrink-0 rounded-full bg-surface-3 px-2 py-0.5 text-[11px] font-semibold text-ink-muted border border-line">
-                      {ROLE_LABEL[m.role] ?? m.role}
-                    </span>
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      <span className="rounded-full bg-surface-3 px-2 py-0.5 text-[11px] font-semibold text-ink-muted border border-line">
+                        {ROLE_LABEL[m.role] ?? m.role}
+                      </span>
+                      {isOwner && m.user_id !== currentUserId && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setRemoveError(null);
+                            setRemoveTarget(m);
+                          }}
+                          className="rounded-md px-1.5 py-1 text-[11px] font-semibold text-ink-subtle transition hover:bg-danger-soft hover:text-danger"
+                          aria-label={`${label} üyesini organizasyondan çıkar`}
+                        >
+                          Çıkar
+                        </button>
+                      )}
+                    </div>
                   </li>
                 );
               })}
@@ -324,6 +385,25 @@ export function OrgMembers({ organizationId, projectId, onClose }: OrgMembersPro
           </div>
         )}
       </div>
-    </Modal>
+      </Modal>
+
+      <ConfirmDialog
+        open={Boolean(removeTarget)}
+        title="Üyeyi çıkar"
+        description={
+          removeTarget
+            ? `${removeTarget.full_name || removeTarget.email || "Bu kullanıcı"} organizasyondan ve organizasyon projelerinden çıkarılacak.`
+            : undefined
+        }
+        confirmLabel="Üyeyi çıkar"
+        busy={removeBusy}
+        onCancel={() => {
+          if (removeBusy) return;
+          setRemoveTarget(null);
+          setRemoveError(null);
+        }}
+        onConfirm={handleRemoveMember}
+      />
+    </>
   );
 }
