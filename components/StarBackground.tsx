@@ -2,6 +2,10 @@
 
 import React, { useEffect, useRef } from "react";
 
+/**
+ * Arka plan yıldız alanı. three.js CDN yerine projedeki yerel `three` paketinden
+ * dinamik olarak yüklenir (tedarik zinciri ve CSP güvenliği için).
+ */
 export default function DeepSpaceStars3D() {
   const mountRef = useRef<HTMLDivElement | null>(null);
 
@@ -9,17 +13,12 @@ export default function DeepSpaceStars3D() {
     const container = mountRef.current;
     if (!container) return;
 
-    // Dynamic Three.js CDN Loader
-    const script = document.createElement("script");
-    script.src = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
-    script.async = true;
-    document.head.appendChild(script);
+    let disposed = false;
+    let cleanupScene: (() => void) | undefined;
 
-    let animationFrameId: number;
-
-    script.onload = () => {
-      const THREE = (window as any).THREE;
-      if (!THREE) return;
+    (async () => {
+      const THREE = await import("three");
+      if (disposed) return;
 
       // 1. SAHNE VE KAMERA SETUP
       const scene = new THREE.Scene();
@@ -124,6 +123,8 @@ export default function DeepSpaceStars3D() {
 
       window.addEventListener("mousemove", handleMouseMove);
 
+      let animationFrameId = 0;
+
       const animate = () => {
         // Sonsuz Yavaş Uzay Dönüşü
         starGroup.rotation.y += 0.0002;
@@ -147,32 +148,39 @@ export default function DeepSpaceStars3D() {
 
       window.addEventListener("resize", handleResize);
 
-      return () => {
+      cleanupScene = () => {
         window.removeEventListener("mousemove", handleMouseMove);
         window.removeEventListener("resize", handleResize);
         cancelAnimationFrame(animationFrameId);
         if (container.contains(renderer.domElement)) {
           container.removeChild(renderer.domElement);
         }
+        bgGeo.dispose();
+        bgMat.dispose();
+        midGeo.dispose();
+        midMat.dispose();
+        renderer.dispose();
       };
-    };
+    })().catch((error) => {
+      // WebGL yoksa veya paket yüklenemezse arka plan sessizce düz kalır.
+      console.error("Yıldız arka planı yüklenemedi:", error);
+    });
 
     return () => {
-      if (document.head.contains(script)) {
-        document.head.removeChild(script);
-      }
+      disposed = true;
+      cleanupScene?.();
     };
   }, []);
 
   return (
-    <div className="fixed inset-0 w-full h-full bg-[#020208] overflow-hidden select-none">
+    <div className="fixed inset-0 h-full w-full select-none overflow-hidden bg-[#020208]">
       {/* 3D WebGL Canvas */}
-      <div ref={mountRef} className="absolute inset-0 z-0" />
+      <div ref={mountRef} className="absolute inset-0 z-0" aria-hidden="true" />
 
       {/* Giriş Kartının Arkasındaki Derinlik ve Işık Katmanları */}
-      <div className="absolute right-12 top-1/2 -translate-y-1/2 w-[550px] h-[650px] bg-indigo-600/10 rounded-full blur-[140px] pointer-events-none" />
-      <div className="absolute top-0 left-0 w-[600px] h-[600px] bg-purple-900/10 rounded-full blur-[180px] pointer-events-none" />
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_30%,rgba(2,2,8,0.95)_100%)] pointer-events-none" />
+      <div className="pointer-events-none absolute right-12 top-1/2 h-[650px] w-[550px] -translate-y-1/2 rounded-full bg-indigo-600/10 blur-[140px]" />
+      <div className="pointer-events-none absolute left-0 top-0 h-[600px] w-[600px] rounded-full bg-purple-900/10 blur-[180px]" />
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_30%,rgba(2,2,8,0.95)_100%)]" />
     </div>
   );
 }

@@ -22,3 +22,10 @@
 - Sürükle-bırak: `PointerSensor` korunur, ek olarak `KeyboardSensor` + `sortableKeyboardCoordinates` eklendi.
   Kartlar ayrıca Enter/Space ile açılır (dnd-kit klavye dinleyicisi ile çakışmaması için Space yerine Enter kullanılıyor).
 - Alt birim (bölüm) tablosu uygulanmamışsa arayüz düz proje listesine düşer (42P01/42703 yakalanır).
+- Organizasyon seçimi: adres `#projeler/<orgId>` → `nebula:last-org` → ilk üyelik sırası. Birden
+  fazla organizasyonda proje ekranının sağ üstünde seçim kutusu çıkar.
+- Üye çıkarma: istemci RPC yerine `DELETE /api/org/members` çağırır. Service role yalnızca sunucuda;
+  owner + son-sahip + kendini-çıkarma kontrolleri hem API'de hem SQL fonksiyonunda.
+- Landing sayfası artık `next-themes` kullanıyor; kendi localStorage mantığı kaldırıldı.
+- three.js CDN yerine yerel paketten dinamik import ediliyor (`StarBackground`).
+
