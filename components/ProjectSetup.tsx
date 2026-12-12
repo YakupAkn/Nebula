@@ -119,20 +119,20 @@ export function ProjectSetup({ session, organizationId, onProjectSelected }: Pro
   };
 
   return (
-    <div className="relative min-h-screen flex items-center justify-center bg-[#fafafa] p-4">
+    <div className="relative min-h-screen flex items-center justify-center bg-canvas p-4">
       <SetupTopBar email={session.user.email} />
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-black text-slate-900 tracking-tight">Nebula</h1>
-          <p className="text-slate-500 text-sm mt-2 font-medium">Bir proje seç ya da yeni oluştur.</p>
+          <h1 className="text-3xl font-black text-ink tracking-tight">Nebula</h1>
+          <p className="text-ink-subtle text-sm mt-2 font-medium">Bir proje seç ya da yeni oluştur.</p>
           {orgName && (
-            <span className="inline-block mt-3 text-xs font-semibold text-slate-600 bg-white border border-slate-200 rounded-full px-3 py-1">
+            <span className="inline-block mt-3 text-xs font-semibold text-ink-muted bg-surface border border-line rounded-full px-3 py-1">
               {orgName}
             </span>
           )}
         </div>
 
-        <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+        <div className="bg-surface p-6 rounded-2xl border border-line shadow-sm">
           {mode === "list" && (
             <div className="space-y-2">
               {loading ? (
@@ -140,13 +140,13 @@ export function ProjectSetup({ session, organizationId, onProjectSelected }: Pro
                   <div className="w-5 h-5 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin" />
                 </div>
               ) : projects.length === 0 ? (
-                <p className="text-sm text-slate-500 text-center py-2 leading-relaxed">Henüz bir proje yok. İlk projeni oluştur, ekibini ekle ve görevleri takip etmeye başla.</p>
+                <p className="text-sm text-ink-subtle text-center py-2 leading-relaxed">Henüz bir proje yok. İlk projeni oluştur, ekibini ekle ve görevleri takip etmeye başla.</p>
               ) : (
                 projects.map((p) => (
                   <button
                     key={p.id}
                     onClick={() => onProjectSelected(p.id)}
-                    className="w-full flex items-center justify-between text-left px-4 py-3 rounded-lg border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 transition-all text-sm font-medium text-slate-800"
+                    className="w-full flex items-center justify-between text-left px-4 py-3 rounded-lg border border-line hover:border-brand-line hover:bg-brand-soft transition-all text-sm font-medium text-ink"
                   >
                     <span className="truncate">{p.name}</span>
                     <span className="text-slate-300 ml-3 shrink-0">→</span>
@@ -156,7 +156,7 @@ export function ProjectSetup({ session, organizationId, onProjectSelected }: Pro
 
               <button
                 onClick={() => setMode("create")}
-                className="w-full bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold px-4 py-2.5 rounded-lg transition-all mt-3"
+                className="w-full bg-strong hover:bg-strong-hover text-white text-sm font-semibold px-4 py-2.5 rounded-lg transition-all mt-3"
               >
                 Yeni Proje Oluştur
               </button>
@@ -166,7 +166,7 @@ export function ProjectSetup({ session, organizationId, onProjectSelected }: Pro
           {mode === "create" && (
             <form onSubmit={handleCreateProject} className="space-y-3">
               <div>
-                <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
+                <label className="block text-xs font-bold text-ink-subtle uppercase tracking-wider mb-2">
                   Proje Adı
                 </label>
                 <input
@@ -175,26 +175,26 @@ export function ProjectSetup({ session, organizationId, onProjectSelected }: Pro
                   onChange={(e) => setProjectName(e.target.value)}
                   placeholder="ör. TerraGuard"
                   autoFocus
-                  className="w-full px-4 py-2.5 text-sm bg-slate-50/50 rounded-lg focus:outline-none border border-slate-200 focus:border-indigo-500 text-slate-800"
+                  className="w-full px-4 py-2.5 text-sm bg-surface-2 rounded-lg focus:outline-none border border-line focus:border-brand text-ink"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
+                <label className="block text-xs font-bold text-ink-subtle uppercase tracking-wider mb-2">
                   Projeye Dahil Olacaklar
                 </label>
                 <div className="space-y-1.5 max-h-40 overflow-y-auto">
                   {orgMembers.map((member) => (
                     <label
                       key={member.user_id}
-                      className="flex items-center gap-2.5 px-3 py-2 rounded-lg border border-slate-200 text-sm text-slate-700 cursor-pointer hover:bg-slate-50"
+                      className="flex items-center gap-2.5 px-3 py-2 rounded-lg border border-line text-sm text-ink-muted cursor-pointer hover:bg-surface-2"
                     >
                       <input
                         type="checkbox"
                         checked={selectedMemberIds.includes(member.user_id)}
                         onChange={() => toggleMember(member.user_id)}
                         disabled={member.user_id === session.user.id}
-                        className="accent-indigo-600"
+                        className="accent-indigo-500"
                       />
                       {member.user_id === session.user.id ? "Sen" : member.email}
                     </label>
@@ -203,20 +203,20 @@ export function ProjectSetup({ session, organizationId, onProjectSelected }: Pro
               </div>
 
               {status === "error" && (
-                <p className="text-xs text-rose-600 font-medium">Bir şeyler ters gitti, tekrar dene.</p>
+                <p className="text-xs text-danger font-medium">Bir şeyler ters gitti, tekrar dene.</p>
               )}
 
               <button
                 type="submit"
                 disabled={status === "loading"}
-                className="w-full bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white text-sm font-semibold px-4 py-2.5 rounded-lg transition-all"
+                className="w-full bg-strong hover:bg-strong-hover disabled:opacity-50 text-white text-sm font-semibold px-4 py-2.5 rounded-lg transition-all"
               >
                 {status === "loading" ? "Oluşturuluyor..." : "Oluştur"}
               </button>
               <button
                 type="button"
                 onClick={() => setMode("list")}
-                className="w-full text-xs text-slate-400 font-semibold hover:text-slate-600"
+                className="w-full text-xs text-ink-subtle font-semibold hover:text-ink-muted"
               >
                 Geri
               </button>

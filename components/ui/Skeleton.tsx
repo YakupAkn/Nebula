@@ -79,7 +79,7 @@ export function SkeletonCard({
   return (
     <div
       aria-hidden="true"
-      className={`p-4 rounded-xl border border-slate-200 bg-white shadow-sm space-y-3 ${className}`}
+      className={`p-4 rounded-xl border border-line bg-surface shadow-sm space-y-3 ${className}`}
     >
       {children || (
         <>
@@ -98,7 +98,7 @@ export function SkeletonCard({
 // Gerçek TaskCard ile aynı iskelet: sol çubuk, etiket, başlık, alt satır
 function TaskCardSkeleton({ titleWidth = "w-4/5" }: { titleWidth?: string }) {
   return (
-    <div className="bg-white p-4 pl-5 rounded-xl border border-slate-200/80 shadow-sm relative overflow-hidden">
+    <div className="bg-surface p-4 pl-5 rounded-xl border border-line/80 shadow-sm relative overflow-hidden">
       <Skeleton className="absolute left-0 top-0 bottom-0 w-1.5 rounded-none" />
       <div className="flex items-center gap-1.5 mb-3">
         <Skeleton className="h-4 w-14 rounded-md" />
@@ -121,7 +121,7 @@ function TaskCardSkeleton({ titleWidth = "w-4/5" }: { titleWidth?: string }) {
 
 export function SecondaryHeaderSkeleton() {
   return (
-    <header className="bg-white border-b border-slate-200 sticky top-0 z-10">
+    <header className="bg-surface border-b border-line sticky top-0 z-10">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
         <div className="flex items-center gap-6">
           <Skeleton className="h-6 w-20" />
@@ -156,11 +156,11 @@ export function DashboardSkeleton() {
     <div className="min-h-screen bg-[#fafafa] font-sans" role="status" aria-busy="true">
       <span className="sr-only">Yükleniyor</span>
 
-      <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200">
+      <header className="sticky top-0 z-30 bg-surface/90 backdrop-blur-md border-b border-line">
         <div className="max-w-[1400px] mx-auto px-4 md:px-8 h-16 md:h-[72px] flex items-center justify-between gap-4">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <span className="text-lg md:text-xl font-black text-slate-900 tracking-tight">
+              <span className="text-lg md:text-xl font-black text-ink tracking-tight">
                 Nebula
               </span>
             </div>
@@ -181,14 +181,14 @@ export function DashboardSkeleton() {
           {DASHBOARD_COLUMNS.map((col, i) => (
             <div
               key={col.title}
-              className={`flex flex-col bg-slate-100/60 rounded-2xl p-4 min-h-[500px] border border-slate-200/60 w-full ${
+              className={`flex flex-col bg-surface-3 rounded-2xl p-4 min-h-[500px] border border-line w-full ${
                 i > 0 ? "hidden md:flex" : ""
               }`}
             >
               <div className="flex items-center justify-between mb-4 px-1">
                 <div className="flex items-center gap-2">
                   <span className={`w-2 h-2 rounded-full ${col.dot}`} />
-                  <h2 className="font-semibold text-slate-700 text-sm tracking-tight">
+                  <h2 className="font-semibold text-ink text-sm tracking-tight">
                     {col.title}
                   </h2>
                 </div>
@@ -217,7 +217,7 @@ export function DashboardSkeleton() {
  */
 export function SettingsSkeleton() {
   return (
-    <div className="min-h-screen bg-slate-50 font-sans" role="status" aria-busy="true">
+    <div className="min-h-screen bg-canvas font-sans" role="status" aria-busy="true">
       <span className="sr-only">Yükleniyor</span>
       <SecondaryHeaderSkeleton />
 
@@ -228,7 +228,7 @@ export function SettingsSkeleton() {
             <Skeleton className="h-3 w-16 mb-1.5" />
             <Skeleton className="h-7 w-72" />
           </div>
-          <Skeleton className="h-10 w-40 rounded-xl border border-slate-200" />
+          <Skeleton className="h-10 w-40 rounded-xl border border-line" />
         </div>
 
         {/* 2 Kolonlu Grid Yapısı */}
@@ -236,22 +236,22 @@ export function SettingsSkeleton() {
           {/* Sol Kolon */}
           <div className="space-y-6">
             {/* Kart 1: GENEL */}
-            <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
+            <div className="bg-surface border border-line rounded-2xl p-6 shadow-sm space-y-4">
               <div className="flex items-center justify-between">
                 <Skeleton className="h-3 w-12" />
                 <Skeleton className="h-5 w-12 rounded-full" />
               </div>
               <Skeleton className="h-6 w-24" />
               <div className="grid grid-cols-3 gap-3 pt-2">
-                <div className="bg-slate-50 rounded-xl p-3 space-y-2">
+                <div className="bg-surface-2 rounded-xl p-3 space-y-2">
                   <Skeleton className="h-2.5 w-12" />
                   <Skeleton className="h-6 w-6" />
                 </div>
-                <div className="bg-slate-50 rounded-xl p-3 space-y-2">
+                <div className="bg-surface-2 rounded-xl p-3 space-y-2">
                   <Skeleton className="h-2.5 w-12" />
                   <Skeleton className="h-6 w-6" />
                 </div>
-                <div className="bg-slate-50 rounded-xl p-3 space-y-2">
+                <div className="bg-surface-2 rounded-xl p-3 space-y-2">
                   <Skeleton className="h-2.5 w-12" />
                   <Skeleton className="h-6 w-12" />
                 </div>
@@ -259,13 +259,13 @@ export function SettingsSkeleton() {
             </div>
 
             {/* Kart 2: PROJELER */}
-            <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
+            <div className="bg-surface border border-line rounded-2xl p-6 shadow-sm space-y-4">
               <div className="flex items-center justify-between">
                 <Skeleton className="h-3 w-16" />
                 <Skeleton className="h-5 w-14 rounded-full" />
               </div>
               <Skeleton className="h-6 w-32" />
-              <div className="bg-slate-50 rounded-xl p-4 flex items-center justify-between">
+              <div className="bg-surface-2 rounded-xl p-4 flex items-center justify-between">
                 <Skeleton className="h-4 w-20" />
                 <Skeleton className="h-5 w-12 rounded-full" />
               </div>
@@ -275,19 +275,19 @@ export function SettingsSkeleton() {
           {/* Sağ Kolon */}
           <div className="space-y-6">
             {/* Kart 1: ÜYELER */}
-            <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
+            <div className="bg-surface border border-line rounded-2xl p-6 shadow-sm space-y-4">
               <div className="flex items-center justify-between">
                 <Skeleton className="h-3 w-14" />
                 <Skeleton className="h-5 w-12 rounded-full" />
               </div>
               <Skeleton className="h-6 w-20" />
-              <div className="border border-dashed border-slate-200 rounded-xl p-8 flex items-center justify-center">
+              <div className="border border-dashed border-line rounded-xl p-8 flex items-center justify-center">
                 <Skeleton className="h-4 w-48" />
               </div>
             </div>
 
             {/* Kart 2: HESAP */}
-            <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
+            <div className="bg-surface border border-line rounded-2xl p-6 shadow-sm space-y-4">
               <Skeleton className="h-3 w-12" />
               <Skeleton className="h-6 w-24" />
               <Skeleton className="h-11 w-full rounded-xl border border-red-200" />
@@ -309,7 +309,7 @@ export function SettingsSkeleton() {
  */
 export function ProfileSkeleton() {
   return (
-    <div className="min-h-screen bg-slate-50 font-sans" role="status" aria-busy="true">
+    <div className="min-h-screen bg-canvas font-sans" role="status" aria-busy="true">
       <span className="sr-only">Yükleniyor</span>
       <SecondaryHeaderSkeleton />
 
@@ -322,7 +322,7 @@ export function ProfileSkeleton() {
         </div>
 
         {/* Profil Form Kartı */}
-        <div className="bg-white border border-slate-200 rounded-2xl p-8 shadow-sm space-y-6">
+        <div className="bg-surface border border-line rounded-2xl p-8 shadow-sm space-y-6">
           {/* Avatar ve Kullanıcı Başlığı */}
           <div className="flex items-center gap-4">
             <SkeletonCircle size="xl" className="h-16 w-16" />
@@ -336,16 +336,16 @@ export function ProfileSkeleton() {
           <div className="space-y-4 pt-2">
             <div className="space-y-1.5">
               <Skeleton className="h-3.5 w-20" />
-              <Skeleton className="h-11 w-full rounded-xl border border-slate-200" />
+              <Skeleton className="h-11 w-full rounded-xl border border-line" />
             </div>
             <div className="space-y-1.5">
               <Skeleton className="h-3.5 w-24" />
-              <Skeleton className="h-11 w-full rounded-xl border border-slate-200" />
+              <Skeleton className="h-11 w-full rounded-xl border border-line" />
             </div>
           </div>
 
           {/* Alt Bilgi ve Kaydet Butonu */}
-          <div className="flex items-center justify-between pt-4 border-t border-slate-100">
+          <div className="flex items-center justify-between pt-4 border-t border-line">
             <Skeleton className="h-3 w-56" />
             <Skeleton className="h-10 w-32 rounded-xl" />
           </div>
@@ -364,7 +364,7 @@ export function ProfileSkeleton() {
  */
 export function MembersSkeleton() {
   return (
-    <div className="min-h-screen bg-slate-50 font-sans" role="status" aria-busy="true">
+    <div className="min-h-screen bg-canvas font-sans" role="status" aria-busy="true">
       <span className="sr-only">Yükleniyor</span>
       <SecondaryHeaderSkeleton />
 
@@ -379,19 +379,19 @@ export function MembersSkeleton() {
         {/* 2 Kolonlu Grid Yapısı */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
           {/* Sol Kart: Ekip ekle */}
-          <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
+          <div className="bg-surface border border-line rounded-2xl p-6 shadow-sm space-y-4">
             <Skeleton className="h-3 w-16" />
             <Skeleton className="h-6 w-28" />
 
             <div className="space-y-3 pt-2">
               <div className="space-y-1.5">
                 <Skeleton className="h-3.5 w-24" />
-                <Skeleton className="h-11 w-full rounded-xl border border-slate-200" />
+                <Skeleton className="h-11 w-full rounded-xl border border-line" />
               </div>
 
               <div className="space-y-1.5">
                 <Skeleton className="h-3.5 w-12" />
-                <Skeleton className="h-11 w-full rounded-xl border border-slate-200" />
+                <Skeleton className="h-11 w-full rounded-xl border border-line" />
               </div>
 
               <Skeleton className="h-11 w-full rounded-xl pt-2" />
@@ -399,14 +399,14 @@ export function MembersSkeleton() {
           </div>
 
           {/* Sağ Kart: Mevcut üyeler */}
-          <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
+          <div className="bg-surface border border-line rounded-2xl p-6 shadow-sm space-y-4">
             <div className="flex items-center justify-between">
               <Skeleton className="h-3 w-12" />
               <Skeleton className="h-5 w-12 rounded-full" />
             </div>
             <Skeleton className="h-6 w-32" />
 
-            <div className="border border-dashed border-slate-200 rounded-xl p-10 flex items-center justify-center mt-4">
+            <div className="border border-dashed border-line rounded-xl p-10 flex items-center justify-center mt-4">
               <Skeleton className="h-4 w-56" />
             </div>
           </div>
@@ -436,7 +436,7 @@ export function PricingSkeleton() {
         {[1, 2, 3].map((plan) => (
           <div
             key={plan}
-            className={`p-6 rounded-2xl border bg-white/5 space-y-6 flex flex-col justify-between ${
+            className={`p-6 rounded-2xl border bg-surface/5 space-y-6 flex flex-col justify-between ${
               plan === 2 ? "border-white/25" : "border-white/10"
             }`}
           >

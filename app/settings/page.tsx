@@ -173,23 +173,23 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-canvas">
       <AppHeader />
 
       <main className="max-w-6xl mx-auto px-4 sm:px-6 py-10">
         <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-indigo-600">Ayarlar</p>
-            <h1 className="text-2xl font-bold text-slate-900 mt-2">Organizasyon ve ekip yönetimi</h1>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand">Ayarlar</p>
+            <h1 className="text-2xl font-bold text-ink mt-2">Organizasyon ve ekip yönetimi</h1>
           </div>
 
           {organizations.length > 0 && (
-            <label className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 shadow-sm">
+            <label className="flex items-center gap-2 rounded-xl border border-line bg-surface px-3 py-2 text-sm text-ink-muted shadow-sm">
               <span className="font-medium">Organizasyon</span>
               <select
                 value={activeOrganizationId ?? ""}
                 onChange={(event) => setActiveOrganizationId(event.target.value)}
-                className="bg-transparent text-sm font-medium text-slate-700 outline-none"
+                className="bg-transparent text-sm font-medium text-ink-muted outline-none"
               >
                 {organizations.map((organization) => (
                   <option key={organization.id} value={organization.id}>
@@ -202,63 +202,63 @@ export default function SettingsPage() {
         </div>
 
         {organizations.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center shadow-sm">
-            <h2 className="text-lg font-semibold text-slate-800">Henüz bir organizasyona ait değilsiniz.</h2>
-            <p className="mt-2 text-sm text-slate-500">Dashboard üzerinden yeni organizasyon oluşturabilir ya da davet bekleyebilirsiniz.</p>
+          <div className="rounded-2xl border border-dashed border-line-strong bg-surface p-10 text-center shadow-sm">
+            <h2 className="text-lg font-semibold text-ink">Henüz bir organizasyona ait değilsiniz.</h2>
+            <p className="mt-2 text-sm text-ink-subtle">Dashboard üzerinden yeni organizasyon oluşturabilir ya da davet bekleyebilirsiniz.</p>
           </div>
         ) : (
           <div className="grid gap-6 xl:grid-cols-[1.2fr_1fr]">
             <div className="space-y-6">
-              <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <section className="rounded-2xl border border-line bg-surface p-5 shadow-sm">
                 <div className="flex items-center justify-between gap-3">
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Genel</p>
-                    <h2 className="mt-2 text-xl font-semibold text-slate-900">{activeOrganization?.name ?? "Organizasyon"}</h2>
+                    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-ink-subtle">Genel</p>
+                    <h2 className="mt-2 text-xl font-semibold text-ink">{activeOrganization?.name ?? "Organizasyon"}</h2>
                   </div>
-                  <span className="rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700">
+                  <span className="rounded-full bg-brand-soft px-2.5 py-1 text-xs font-semibold text-brand">
                     Aktif
                   </span>
                 </div>
                 <div className="mt-5 grid gap-3 sm:grid-cols-3">
-                  <div className="rounded-xl bg-slate-50 p-4">
-                    <p className="text-xs uppercase tracking-[0.2em] text-slate-500">Projeler</p>
-                    <p className="mt-2 text-2xl font-bold text-slate-900">{projects.length}</p>
+                  <div className="rounded-xl bg-surface-2 p-4">
+                    <p className="text-xs uppercase tracking-[0.2em] text-ink-subtle">Projeler</p>
+                    <p className="mt-2 text-2xl font-bold text-ink">{projects.length}</p>
                   </div>
-                  <div className="rounded-xl bg-slate-50 p-4">
-                    <p className="text-xs uppercase tracking-[0.2em] text-slate-500">Üyeler</p>
-                    <p className="mt-2 text-2xl font-bold text-slate-900">{members.length}</p>
+                  <div className="rounded-xl bg-surface-2 p-4">
+                    <p className="text-xs uppercase tracking-[0.2em] text-ink-subtle">Üyeler</p>
+                    <p className="mt-2 text-2xl font-bold text-ink">{members.length}</p>
                   </div>
-                  <div className="rounded-xl bg-slate-50 p-4">
-                    <p className="text-xs uppercase tracking-[0.2em] text-slate-500">Durum</p>
-                    <p className="mt-2 text-base font-semibold text-emerald-600">Aktif</p>
+                  <div className="rounded-xl bg-surface-2 p-4">
+                    <p className="text-xs uppercase tracking-[0.2em] text-ink-subtle">Durum</p>
+                    <p className="mt-2 text-base font-semibold text-success">Aktif</p>
                   </div>
                 </div>
               </section>
 
-              <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <section className="rounded-2xl border border-line bg-surface p-5 shadow-sm">
                 <div className="mb-4 flex items-center justify-between">
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Projeler</p>
-                    <h3 className="mt-2 text-lg font-semibold text-slate-900">Tüm projeler</h3>
+                    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-ink-subtle">Projeler</p>
+                    <h3 className="mt-2 text-lg font-semibold text-ink">Tüm projeler</h3>
                   </div>
-                  <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">
+                  <span className="rounded-full bg-surface-3 px-2.5 py-1 text-xs font-medium text-ink-muted">
                     {projects.length} adet
                   </span>
                 </div>
 
                 <div className="space-y-2">
                   {projects.length === 0 ? (
-                    <p className="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-500">
+                    <p className="rounded-xl border border-dashed border-line bg-surface-2 px-4 py-3 text-sm text-ink-subtle">
                       Bu organizasyonda hiç proje bulunmuyor.
                     </p>
                   ) : (
                     projects.map((project) => (
-                      <div key={project.id} className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+                      <div key={project.id} className="flex items-center justify-between rounded-xl border border-line bg-surface-2 px-4 py-3">
                         <div>
-                          <p className="text-sm font-semibold text-slate-800">{project.name}</p>
-                          <p className="text-xs text-slate-500">{activeOrganization?.name}</p>
+                          <p className="text-sm font-semibold text-ink">{project.name}</p>
+                          <p className="text-xs text-ink-subtle">{activeOrganization?.name}</p>
                         </div>
-                        <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
+                        <span className="rounded-full bg-success-soft px-2.5 py-1 text-xs font-semibold text-success">
                           Aktif
                         </span>
                       </div>
@@ -269,31 +269,31 @@ export default function SettingsPage() {
             </div>
 
             <div className="space-y-6">
-              <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <section className="rounded-2xl border border-line bg-surface p-5 shadow-sm">
                 <div className="mb-4 flex items-center justify-between">
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Üyeler</p>
-                    <h3 className="mt-2 text-lg font-semibold text-slate-900">Ekip</h3>
+                    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-ink-subtle">Üyeler</p>
+                    <h3 className="mt-2 text-lg font-semibold text-ink">Ekip</h3>
                   </div>
-                  <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">
+                  <span className="rounded-full bg-surface-3 px-2.5 py-1 text-xs font-medium text-ink-muted">
                     {members.length} kişi
                   </span>
                 </div>
 
                 <div className="space-y-2">
                   {members.length === 0 ? (
-                    <p className="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-500">
+                    <p className="rounded-xl border border-dashed border-line bg-surface-2 px-4 py-3 text-sm text-ink-subtle">
                       Bu organizasyonda üye yok.
                     </p>
                   ) : (
                     members.map((member) => (
-                      <div key={member.id} className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5">
+                      <div key={member.id} className="flex items-center justify-between rounded-xl border border-line bg-surface-2 px-3 py-2.5">
                         <div className="flex items-center gap-3">
                           {member.avatar_url ? (
                             <img
                               src={member.avatar_url}
                               alt={`${member.full_name} profil fotoğrafı`}
-                              className="h-9 w-9 rounded-full border border-slate-200 object-cover"
+                              className="h-9 w-9 rounded-full border border-line object-cover"
                             />
                           ) : (
                             <div aria-hidden="true" className="flex h-9 w-9 items-center justify-center rounded-full bg-indigo-600 text-xs font-bold text-white">
@@ -301,11 +301,11 @@ export default function SettingsPage() {
                             </div>
                           )}
                           <div>
-                            <p className="text-sm font-semibold text-slate-800">{member.full_name}</p>
-                            <p className="text-xs text-slate-500">{member.email}</p>
+                            <p className="text-sm font-semibold text-ink">{member.full_name}</p>
+                            <p className="text-xs text-ink-subtle">{member.email}</p>
                           </div>
                         </div>
-                        <span className="rounded-full bg-slate-200 px-2 py-1 text-xs font-semibold uppercase tracking-[0.12em] text-slate-600">
+                        <span className="rounded-full bg-surface-3 px-2 py-1 text-xs font-semibold uppercase tracking-[0.12em] text-ink-muted">
                           {member.role}
                         </span>
                       </div>
@@ -314,17 +314,17 @@ export default function SettingsPage() {
                 </div>
               </section>
 
-              <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <section className="rounded-2xl border border-line bg-surface p-5 shadow-sm">
                 <div className="mb-4">
-                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Hesap</p>
-                  <h3 className="mt-2 text-lg font-semibold text-slate-900">Oturum</h3>
+                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-ink-subtle">Hesap</p>
+                  <h3 className="mt-2 text-lg font-semibold text-ink">Oturum</h3>
                 </div>
 
                 <div className="space-y-3">
                   <button
                     type="button"
                     onClick={handleSignOut}
-                    className="w-full rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700 transition hover:bg-rose-100"
+                    className="w-full rounded-xl border border-danger-line bg-danger-soft px-4 py-3 text-sm font-semibold text-danger transition hover:bg-danger-soft"
                   >
                     Oturumu Kapat
                   </button>

@@ -16,6 +16,7 @@ import { WelcomeOnboarding } from "../components/WelcomeOnboarding";
 import { AppTour } from "../components/AppTour";
 import { SecurityNoticeModal } from "../components/SecurityNoticeModal";
 import { ActivityFeed, type ActivityEvent } from "../components/ActivityHistory";
+import { ThemeToggle } from "../components/ThemeToggle";
 import { LEGAL } from "@/lib/legal";
 import { DashboardSkeleton } from "@/components/ui/Skeleton";
 import { supabase } from "@/lib/supabase";
@@ -670,19 +671,19 @@ export default function Home() {
 
       {!showOnboarding && !showTour && userId && <SecurityNoticeModal userId={userId} />}
 
-      <div className="min-h-screen bg-[#fafafa] font-sans">
-        <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200">
+      <div className="min-h-screen bg-canvas font-sans">
+        <header className="sticky top-0 z-30 bg-surface/90 backdrop-blur-md border-b border-line">
           <div className="max-w-[1400px] mx-auto px-4 md:px-8 h-16 md:h-[72px] flex items-center justify-between gap-4">
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <h1 className="text-lg md:text-xl font-black text-slate-900 tracking-tight">
+                <h1 className="text-lg md:text-xl font-black text-ink tracking-tight">
                   Nebula
                 </h1>
-                <span className="text-[10px] bg-indigo-100 text-indigo-700 font-bold px-2 py-0.5 rounded-full uppercase tracking-wide">
+                <span className="text-[10px] bg-brand-soft text-brand font-bold px-2 py-0.5 rounded-full uppercase tracking-wide">
                   Canlı
                 </span>
               </div>
-              <p className="hidden sm:block text-xs text-slate-500 font-medium mt-0.5 truncate">
+              <p className="hidden sm:block text-xs text-ink-muted font-medium mt-0.5 truncate">
                 Görevlerinizi tek yerde yönetin.
               </p>
             </div>
@@ -690,7 +691,7 @@ export default function Home() {
             <div className="flex items-center gap-1 md:gap-2 shrink-0">
               <button
                 onClick={() => navigate({ view: "projeler" })}
-                className="hidden sm:inline-flex text-xs text-slate-500 hover:text-indigo-600 font-semibold px-3 py-2 rounded-lg hover:bg-indigo-50 transition-all"
+                className="hidden sm:inline-flex text-xs text-ink-muted hover:text-brand font-semibold px-3 py-2 rounded-lg hover:bg-brand-soft transition-all"
                 title="Proje Değiştir"
               >
                 Projeler
@@ -698,11 +699,13 @@ export default function Home() {
               <button
                 onClick={() => openOverlay("uyeler")}
                 data-tour="members"
-                className="hidden sm:inline-flex text-xs text-slate-500 hover:text-indigo-600 font-semibold px-3 py-2 rounded-lg hover:bg-indigo-50 transition-all"
+                className="hidden sm:inline-flex text-xs text-ink-muted hover:text-brand font-semibold px-3 py-2 rounded-lg hover:bg-brand-soft transition-all"
                 title="Üye Ekle"
               >
                 Üyeler
               </button>
+
+              <ThemeToggle />
 
               <ProfileDropdown
                 fullName={currentUserFullName}
@@ -714,10 +717,11 @@ export default function Home() {
                 type="button"
                 onClick={() => openOverlay("yeni-gorev")}
                 data-tour="add-task"
-                className="bg-slate-900 hover:bg-slate-800 text-white w-9 h-9 md:w-10 md:h-10 rounded-full flex items-center justify-center shadow-sm transition-all ml-1"
+                className="bg-strong hover:bg-strong-hover text-on-strong w-9 h-9 md:w-10 md:h-10 rounded-full flex items-center justify-center shadow-sm transition-all ml-1"
                 title="Yeni Görev"
+                aria-label="Yeni görev oluştur"
               >
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-5 h-5">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-5 h-5" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
                 </svg>
               </button>
@@ -728,14 +732,14 @@ export default function Home() {
           <div className="sm:hidden flex items-center gap-2 px-4 pb-3">
             <button
               onClick={() => navigate({ view: "projeler" })}
-              className="text-xs text-slate-500 hover:text-indigo-600 font-semibold px-3 py-1.5 rounded-lg hover:bg-indigo-50 transition-all border border-slate-200"
+              className="text-xs text-ink-muted hover:text-brand font-semibold px-3 py-1.5 rounded-lg hover:bg-brand-soft transition-all border border-line"
             >
               Projeler
             </button>
             <button
               onClick={() => openOverlay("uyeler")}
               data-tour="members"
-              className="text-xs text-slate-500 hover:text-indigo-600 font-semibold px-3 py-1.5 rounded-lg hover:bg-indigo-50 transition-all border border-slate-200"
+              className="text-xs text-ink-muted hover:text-brand font-semibold px-3 py-1.5 rounded-lg hover:bg-brand-soft transition-all border border-line"
             >
               Üyeler
             </button>
@@ -766,7 +770,7 @@ export default function Home() {
                 setShowOnboarding(true);
                 setShowTour(false);
               }}
-              className="fixed bottom-4 right-4 z-50 bg-indigo-600/80 hover:bg-indigo-500 text-white text-[11px] font-mono px-3 py-1.5 rounded-lg backdrop-blur-md border border-indigo-400/30"
+              className="fixed bottom-4 right-4 z-50 bg-indigo-600/80 hover:bg-brand-soft0 text-white text-[11px] font-mono px-3 py-1.5 rounded-lg backdrop-blur-md border border-brand-line/30"
             >
               🧪 Test Onboarding
             </button>

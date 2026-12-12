@@ -185,10 +185,10 @@ export default function MembersPage() {
   };
 
   const roleStyles: Record<string, string> = {
-    owner: "bg-violet-100 text-violet-700",
-    admin: "bg-indigo-100 text-indigo-700",
-    member: "bg-slate-100 text-slate-700",
-    viewer: "bg-amber-100 text-amber-700",
+    owner: "bg-brand-soft text-brand",
+    admin: "bg-brand-soft text-brand",
+    member: "bg-surface-3 text-ink-muted",
+    viewer: "bg-warn-soft text-warn",
   };
 
   if (loading) {
@@ -196,24 +196,24 @@ export default function MembersPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-canvas">
       <AppHeader />
 
       <main className="max-w-6xl mx-auto px-4 sm:px-6 py-10">
         <div className="mb-8">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-indigo-600">Takım</p>
-          <h1 className="text-2xl font-bold text-slate-900 mt-2">Üyeler</h1>
-          <p className="text-sm text-slate-500 mt-1">Organizasyon üyelerini görüntüleyin ve yeni ekip arkadaşları ekleyin.</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand">Takım</p>
+          <h1 className="text-2xl font-bold text-ink mt-2">Üyeler</h1>
+          <p className="text-sm text-ink-subtle mt-1">Organizasyon üyelerini görüntüleyin ve yeni ekip arkadaşları ekleyin.</p>
         </div>
 
         {status.type !== "idle" && (
           <div
             className={`mb-6 rounded-xl border px-4 py-3 text-sm font-medium ${
               status.type === "success"
-                ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                ? "border-success-line bg-success-soft text-success"
                 : status.type === "not_found"
-                  ? "border-amber-200 bg-amber-50 text-amber-700"
-                  : "border-rose-200 bg-rose-50 text-rose-700"
+                  ? "border-warn-line bg-warn-soft text-warn"
+                  : "border-danger-line bg-danger-soft text-danger"
             }`}
           >
             {status.text}
@@ -221,21 +221,21 @@ export default function MembersPage() {
         )}
 
         {!organizationId ? (
-          <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center shadow-sm">
-            <h2 className="text-lg font-semibold text-slate-800">Henüz bir organizasyona ait değilsiniz.</h2>
-            <p className="mt-2 text-sm text-slate-500">Dashboard üzerinden ilk organizasyonunuzu oluşturup sonra üyeleri yönetebilirsiniz.</p>
+          <div className="rounded-2xl border border-dashed border-line-strong bg-surface p-10 text-center shadow-sm">
+            <h2 className="text-lg font-semibold text-ink">Henüz bir organizasyona ait değilsiniz.</h2>
+            <p className="mt-2 text-sm text-ink-subtle">Dashboard üzerinden ilk organizasyonunuzu oluşturup sonra üyeleri yönetebilirsiniz.</p>
           </div>
         ) : (
           <div className="grid gap-6 xl:grid-cols-[1fr_1.15fr]">
-            <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <section className="rounded-2xl border border-line bg-surface p-5 shadow-sm">
               <div className="mb-4">
-                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Yeni üye</p>
-                <h2 className="mt-2 text-xl font-semibold text-slate-900">Ekip ekle</h2>
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-ink-subtle">Yeni üye</p>
+                <h2 className="mt-2 text-xl font-semibold text-ink">Ekip ekle</h2>
               </div>
 
               <form onSubmit={handleAddMember} className="space-y-4">
                 <div>
-                  <label htmlFor="member-email" className="mb-2 block text-sm font-medium text-slate-700">
+                  <label htmlFor="member-email" className="mb-2 block text-sm font-medium text-ink-muted">
                     E-posta adresi
                   </label>
                   <input
@@ -244,19 +244,19 @@ export default function MembersPage() {
                     value={newEmail}
                     onChange={(event) => setNewEmail(event.target.value)}
                     placeholder="ekip@firma.com"
-                    className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-500 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+                    className="w-full rounded-xl border border-line bg-surface px-4 py-2.5 text-sm text-ink placeholder:text-ink-subtle outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/25"
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="member-role" className="mb-2 block text-sm font-medium text-slate-700">
+                  <label htmlFor="member-role" className="mb-2 block text-sm font-medium text-ink-muted">
                     Rol
                   </label>
                   <select
                     id="member-role"
                     value={newRole}
                     onChange={(event) => setNewRole(event.target.value)}
-                    className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-500 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+                    className="w-full rounded-xl border border-line bg-surface px-4 py-2.5 text-sm text-ink placeholder:text-ink-subtle outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/25"
                   >
                     <option value="member">Member</option>
                     <option value="owner">Owner</option>
@@ -265,38 +265,38 @@ export default function MembersPage() {
 
                 <button
                   type="submit"
-                  className="w-full rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800"
+                  className="w-full rounded-xl bg-strong px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-strong-hover"
                 >
                   Üye Ekle
                 </button>
               </form>
             </section>
 
-            <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <section className="rounded-2xl border border-line bg-surface p-5 shadow-sm">
               <div className="mb-4 flex items-center justify-between gap-3">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Ekip</p>
-                  <h2 className="mt-2 text-xl font-semibold text-slate-900">Mevcut üyeler</h2>
+                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-ink-subtle">Ekip</p>
+                  <h2 className="mt-2 text-xl font-semibold text-ink">Mevcut üyeler</h2>
                 </div>
-                <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">
+                <span className="rounded-full bg-surface-3 px-2.5 py-1 text-xs font-medium text-ink-muted">
                   {members.length} kişi
                 </span>
               </div>
 
               {members.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-10 text-center text-sm text-slate-500">
+                <div className="rounded-xl border border-dashed border-line bg-surface-2 px-4 py-10 text-center text-sm text-ink-subtle">
                   Bu organizasyonda henüz üye yok.
                 </div>
               ) : (
                 <div className="space-y-3">
                   {members.map((member) => (
-                    <div key={member.id} className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-3">
+                    <div key={member.id} className="flex items-center justify-between gap-3 rounded-xl border border-line bg-surface-2 px-3 py-3">
                       <div className="flex items-center gap-3 min-w-0">
                         {member.profiles?.avatar_url ? (
                           <img
                             src={member.profiles.avatar_url}
                             alt={member.profiles?.full_name || "Üye"}
-                            className="h-10 w-10 rounded-full object-cover border border-slate-200"
+                            className="h-10 w-10 rounded-full object-cover border border-line"
                           />
                         ) : (
                           <div className="flex h-10 w-10 items-center justify-center rounded-full bg-indigo-600 text-xs font-bold text-white">
@@ -305,22 +305,22 @@ export default function MembersPage() {
                         )}
 
                         <div className="min-w-0">
-                          <p className="truncate text-sm font-semibold text-slate-800">
+                          <p className="truncate text-sm font-semibold text-ink">
                             {member.profiles?.full_name || member.email || "İsimsiz kullanıcı"}
                           </p>
-                          <p className="truncate text-xs text-slate-500">{member.email ?? member.role}</p>
+                          <p className="truncate text-xs text-ink-subtle">{member.email ?? member.role}</p>
                         </div>
                       </div>
 
                       <div className="flex items-center gap-2">
-                        <span className={`rounded-full px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.12em] ${roleStyles[member.role] ?? "bg-slate-100 text-slate-700"}`}>
+                        <span className={`rounded-full px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.12em] ${roleStyles[member.role] ?? "bg-surface-3 text-ink-muted"}`}>
                           {member.role}
                         </span>
                         {member.user_id !== sessionUserId && (
                           <button
                             type="button"
                             onClick={() => handleRemoveMember(member.id, member.user_id, member.profiles?.full_name || member.email || "Kullanıcı")}
-                            className="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-100"
+                            className="rounded-lg border border-danger-line bg-danger-soft px-2.5 py-1.5 text-xs font-semibold text-danger transition hover:bg-danger-soft"
                           >
                             Çıkar
                           </button>
