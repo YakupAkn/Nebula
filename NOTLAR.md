@@ -20,7 +20,7 @@
   Açık tema değerleri mevcut slate/indigo tonlarıyla aynı seçildi → tasarım dili korunur, koyu temada otomatik eşleşir.
 - Giriş (Login) ekranı bilinçli olarak her iki temada koyu tasarım; oraya tema anahtarı konmadı (tasarım bozulmasın).
 - Sürükle-bırak: `PointerSensor` korunur, ek olarak `KeyboardSensor` + `sortableKeyboardCoordinates` eklendi.
-  Kartlar ayrıca Enter/Space ile açılır (dnd-kit klavye dinleyicisi ile çakışmaması için Space yerine Enter kullanılıyor).
+  Kartlar **Enter** ile açılır; **Space** klavye sürüklemesini başlatır (dnd-kit ile çakışmasın diye).
 - Alt birim (bölüm) tablosu uygulanmamışsa arayüz düz proje listesine düşer (42P01/42703 yakalanır).
 - Organizasyon seçimi: adres `#projeler/<orgId>` → `nebula:last-org` → ilk üyelik sırası. Birden
   fazla organizasyonda proje ekranının sağ üstünde seçim kutusu çıkar.
@@ -28,4 +28,16 @@
   owner + son-sahip + kendini-çıkarma kontrolleri hem API'de hem SQL fonksiyonunda.
 - Landing sayfası artık `next-themes` kullanıyor; kendi localStorage mantığı kaldırıldı.
 - three.js CDN yerine yerel paketten dinamik import ediliyor (`StarBackground`).
+
+## Test edilemeyenler
+
+- Supabase'e yazılmadığı için `divisions` tablosu, RLS politikaları ve yeni
+  `remove_org_member` fonksiyonu **gerçek veritabanında çalıştırılmadı**. Uygulandıktan sonra
+  `SECURITY.md` içindeki doğrulama sorguları çalıştırılmalı.
+- Turbopack, proje yolundaki `Ş` yüzünden panikliyor; yalnızca webpack build doğrulandı.
+- `npm audit` kalan 2 orta bulgu `nodemon` (dev bağımlılığı) kaynaklı; `--force` geri sürüm
+  indireceği için uygulanmadı.
+- Tarayıcıda gerçek ekran okuyucu / klavye turu ve mobil cihaz testi yapılmadı; kod düzeyinde
+  `role`, `aria-*`, odak tuzağı ve responsive sınıflar eklendi.
+
 
