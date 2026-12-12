@@ -2,7 +2,8 @@
 
 import { useState, useEffect, useRef } from "react";
 import dynamic from "next/dynamic";
-import { DndContext, closestCorners, PointerSensor, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
+import { DndContext, closestCorners, KeyboardSensor, PointerSensor, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
+import { sortableKeyboardCoordinates } from "@dnd-kit/sortable";
 import { Column } from "../components/Column";
 import { TaskModal } from "../components/TaskModal";
 import { NewTaskModal } from "../components/NewTaskModal";
@@ -147,6 +148,11 @@ export default function Home() {
   const sensors = useSensors(
     useSensor(PointerSensor, {
       activationConstraint: { distance: 5 },
+    }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+      // Enter kartı açar; Space ile klavye sürüklemesi başlar.
+      keyboardCodes: { start: ["Space"], cancel: ["Escape"], end: ["Space"] },
     })
   );
 
@@ -801,7 +807,7 @@ export default function Home() {
                 setShowOnboarding(true);
                 setShowTour(false);
               }}
-              className="fixed bottom-4 right-4 z-50 bg-indigo-600/80 hover:bg-brand-soft0 text-white text-[11px] font-mono px-3 py-1.5 rounded-lg backdrop-blur-md border border-brand-line/30"
+              className="fixed bottom-4 right-4 z-50 bg-indigo-600/80 hover:bg-indigo-600 text-white text-[11px] font-mono px-3 py-1.5 rounded-lg backdrop-blur-md border border-brand-line/30"
             >
               🧪 Test Onboarding
             </button>

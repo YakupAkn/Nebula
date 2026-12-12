@@ -58,7 +58,9 @@ export function TaskCard({ task, onDelete, onTaskClick }: TaskCardProps) {
       {...listeners}
       onClick={() => onTaskClick(task)}
       onKeyDown={(event) => {
-        if (event.key === "Enter") {
+        // Space ile klavye sürüklemesi (dnd-kit), Enter ile kartı aç.
+        listeners?.onKeyDown?.(event);
+        if (event.key === "Enter" && !event.defaultPrevented) {
           event.preventDefault();
           onTaskClick(task);
         }
@@ -71,7 +73,7 @@ export function TaskCard({ task, onDelete, onTaskClick }: TaskCardProps) {
       <div
         aria-hidden="true"
         className={`absolute left-0 top-0 bottom-0 w-1.5 ${
-          task.priority === "High" ? "bg-danger-soft0" :
+          task.priority === "High" ? "bg-danger" :
           task.priority === "Low" ? "bg-emerald-400" : "bg-amber-400"
         }`}
       />

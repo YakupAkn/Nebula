@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { useDroppable } from "@dnd-kit/core";
 import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { TaskCard } from "./TaskCard";
@@ -10,20 +11,27 @@ interface ColumnProps {
 }
 
 export function Column({ title, tasks, onDeleteTask, onTaskClick }: ColumnProps) {
+  const headingId = useId();
   const { setNodeRef } = useDroppable({
     id: title,
   });
 
   return (
-    <div className="flex flex-col bg-surface-3 rounded-2xl p-4 min-h-[500px] border border-line w-full">
+    <section
+      aria-labelledby={headingId}
+      className="flex flex-col bg-surface-3 rounded-2xl p-4 min-h-[500px] border border-line w-full"
+    >
       <div className="flex items-center justify-between mb-4 px-1">
         <div className="flex items-center gap-2">
           <span aria-hidden="true" className={`w-2 h-2 rounded-full ${
-            title === "Yapılacaklar" ? "bg-brand-soft0" : title === "Devam Edenler" ? "bg-warn-soft0" : "bg-success-soft0"
+            title === "Yapılacaklar" ? "bg-indigo-500" : title === "Devam Edenler" ? "bg-amber-500" : "bg-emerald-500"
           }`} />
-          <h2 className="font-semibold text-ink text-sm tracking-tight">{title}</h2>
+          <h2 id={headingId} className="font-semibold text-ink text-sm tracking-tight">{title}</h2>
         </div>
-        <span className="bg-surface text-ink-muted text-xs font-bold px-2 py-0.5 rounded-full border border-line">
+        <span
+          className="bg-surface text-ink-muted text-xs font-bold px-2 py-0.5 rounded-full border border-line"
+          aria-label={`${tasks.length} görev`}
+        >
           {tasks.length}
         </span>
       </div>
@@ -32,7 +40,7 @@ export function Column({ title, tasks, onDeleteTask, onTaskClick }: ColumnProps)
         <SortableContext items={tasks.map((t) => t.id)} strategy={verticalListSortingStrategy}>
           <div className="flex flex-col gap-3 flex-1">
             {tasks.length === 0 ? (
-              <div className="flex-1 min-h-[150px] border-2 border-dashed border-line rounded-xl flex flex-col items-center justify-center p-4 text-center select-none pointer-events-none transition-colors">
+              <div className="flex-1 min-h-[150px] border-2 border-dashed border-line rounded-xl flex flex-col items-center justify-center p-4 text-center pointer-events-none transition-colors">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   fill="none"
@@ -55,6 +63,6 @@ export function Column({ title, tasks, onDeleteTask, onTaskClick }: ColumnProps)
           </div>
         </SortableContext>
       </div>
-    </div>
+    </section>
   );
 }

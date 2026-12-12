@@ -306,7 +306,7 @@ export default function ProfilePage() {
               <div className="rounded-xl bg-surface-2 border border-line px-4 py-3">
                 <p className="text-xs text-ink-subtle mb-0.5">Hesap Durumu</p>
                 <div className="flex items-center gap-1.5 mt-0.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-success-soft0 inline-block" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-success inline-block" />
                   <p className="text-sm font-medium text-ink-muted">Aktif</p>
                 </div>
               </div>
