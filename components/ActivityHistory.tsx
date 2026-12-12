@@ -47,20 +47,20 @@ export function ContributionGraph({ events }: { events: ActivityEvent[] }) {
   }, [events]);
 
   const level = (count: number) => {
-    if (count === 0) return "bg-slate-100";
+    if (count === 0) return "bg-surface-3";
     if (count === 1) return "bg-emerald-200";
     if (count <= 3) return "bg-emerald-400";
     return "bg-emerald-600";
   };
 
   return (
-    <section aria-labelledby="contribution-graph-title" className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <section aria-labelledby="contribution-graph-title" className="rounded-2xl border border-line bg-surface p-5 shadow-sm">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <div>
-          <h2 id="contribution-graph-title" className="text-lg font-semibold text-slate-900">Son 12 ayda {total} katkı</h2>
-          <p className="mt-1 text-sm text-slate-500">Görev oluşturma, tamamlama, taşıma ve güncelleme hareketleriniz.</p>
+          <h2 id="contribution-graph-title" className="text-lg font-semibold text-ink">Son 12 ayda {total} katkı</h2>
+          <p className="mt-1 text-sm text-ink-subtle">Görev oluşturma, tamamlama, taşıma ve güncelleme hareketleriniz.</p>
         </div>
-        <span className="text-xs text-slate-500">Son 365 gün</span>
+        <span className="text-xs text-ink-subtle">Son 365 gün</span>
       </div>
 
       <div className="mt-5 overflow-x-auto pb-1" aria-label="Günlük kişisel katkı grafiği">
@@ -75,7 +75,7 @@ export function ContributionGraph({ events }: { events: ActivityEvent[] }) {
         </div>
       </div>
 
-      <div className="mt-3 flex items-center justify-end gap-1.5 text-[11px] text-slate-500">
+      <div className="mt-3 flex items-center justify-end gap-1.5 text-[11px] text-ink-subtle">
         <span>Az</span>
         {[0, 1, 2, 4].map((count) => <span key={count} aria-hidden="true" className={`h-3 w-3 rounded-sm ${level(count)}`} />)}
         <span>Çok</span>
@@ -86,33 +86,33 @@ export function ContributionGraph({ events }: { events: ActivityEvent[] }) {
 
 export function ActivityFeed({ events, personal = false }: { events: ActivityEvent[]; personal?: boolean }) {
   return (
-    <section aria-labelledby="activity-feed-title" className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <section aria-labelledby="activity-feed-title" className="rounded-2xl border border-line bg-surface p-5 shadow-sm">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h2 id="activity-feed-title" className="text-lg font-semibold text-slate-900">
+          <h2 id="activity-feed-title" className="text-lg font-semibold text-ink">
             {personal ? "Kişisel katkı etkinliği" : "Katkı etkinliği"}
           </h2>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-ink-subtle">
             {personal ? "Son yaptığınız görev hareketleri." : "Bu projedeki ekip hareketleri."}
           </p>
         </div>
-        <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">Son {events.length}</span>
+        <span className="rounded-full bg-surface-3 px-2.5 py-1 text-xs font-medium text-ink-muted">Son {events.length}</span>
       </div>
 
       {events.length === 0 ? (
-        <p className="mt-5 rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-6 text-center text-sm text-slate-500">
+        <p className="mt-5 rounded-xl border border-dashed border-line bg-surface-2 px-4 py-6 text-center text-sm text-ink-subtle">
           Henüz gösterilecek bir katkı yok.
         </p>
       ) : (
         <ol className="mt-4 divide-y divide-slate-100">
           {events.map((event) => (
             <li key={event.id} className="flex items-start justify-between gap-4 py-3 first:pt-0 last:pb-0">
-              <p className="min-w-0 text-sm text-slate-700">
-                {!personal && <span className="font-semibold text-slate-900">{event.actor_name} </span>}
+              <p className="min-w-0 text-sm text-ink-muted">
+                {!personal && <span className="font-semibold text-ink">{event.actor_name} </span>}
                 <span>{EVENT_LABEL[event.event_type]}: </span>
-                <span className="font-medium text-slate-900">{event.task_title}</span>
+                <span className="font-medium text-ink">{event.task_title}</span>
               </p>
-              <time dateTime={event.created_at} className="shrink-0 text-xs text-slate-500">{formatWhen(event.created_at)}</time>
+              <time dateTime={event.created_at} className="shrink-0 text-xs text-ink-subtle">{formatWhen(event.created_at)}</time>
             </li>
           ))}
         </ol>

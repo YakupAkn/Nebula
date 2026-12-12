@@ -262,7 +262,7 @@ export default function ProfilePage() {
         }
       />
 
-      <main className="max-w-4xl mx-auto px-4 sm:px-6 py-10 space-y-6">
+      <main id="icerik" className="max-w-4xl mx-auto px-4 sm:px-6 py-10 space-y-6">
         <div className="mb-2">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand">Hesap</p>
           <h1 className="text-2xl font-bold text-ink mt-2">Profil</h1>

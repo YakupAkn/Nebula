@@ -176,7 +176,7 @@ export default function SettingsPage() {
     <div className="min-h-screen bg-canvas">
       <AppHeader />
 
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-10">
+      <main id="icerik" className="max-w-6xl mx-auto px-4 sm:px-6 py-10">
         <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand">Ayarlar</p>

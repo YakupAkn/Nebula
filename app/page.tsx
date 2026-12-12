@@ -521,7 +521,12 @@ export default function Home() {
 
   const handleUpdateMeta = async (
     id: string,
-    updates: { due_date?: string | null; assignee?: string | null; priority?: string }
+    updates: {
+      due_date?: string | null;
+      assignee?: string | null;
+      priority?: string;
+      status?: string;
+    }
   ) => {
     setTasks((prevTasks) =>
       prevTasks.map((t) => (t.id === id ? { ...t, ...updates } : t))
@@ -672,6 +677,12 @@ export default function Home() {
       {!showOnboarding && !showTour && userId && <SecurityNoticeModal userId={userId} />}
 
       <div className="min-h-screen bg-canvas font-sans">
+        <a
+          href="#icerik"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-ink focus:shadow-lg focus:outline focus:outline-2 focus:outline-brand"
+        >
+          İçeriğe geç
+        </a>
         <header className="sticky top-0 z-30 bg-surface/90 backdrop-blur-md border-b border-line">
           <div className="max-w-[1400px] mx-auto px-4 md:px-8 h-16 md:h-[72px] flex items-center justify-between gap-4">
             <div className="min-w-0">
@@ -746,8 +757,8 @@ export default function Home() {
           </div>
         </header>
 
-        <main className="max-w-[1400px] mx-auto p-4 md:p-8">
-          <div data-tour="kanban" className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <main id="icerik" className="max-w-[1400px] mx-auto p-4 md:p-8">
+          <div data-tour="kanban" role="group" aria-label="Görev panosu" className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {COLUMNS.map((colTitle) => (
               <Column
                 key={colTitle}

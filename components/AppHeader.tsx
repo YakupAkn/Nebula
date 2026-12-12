@@ -63,7 +63,14 @@ export function AppHeader({ actions, maxWidth = "max-w-6xl" }: AppHeaderProps) {
     ].join(" ");
 
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-surface/90 backdrop-blur-md">
+    <>
+      <a
+        href="#icerik"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-ink focus:shadow-lg"
+      >
+        İçeriğe geç
+      </a>
+      <header className="sticky top-0 z-30 border-b border-line bg-surface/90 backdrop-blur-md">
       <div className={`${maxWidth} mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3`}>
         <div className="flex min-w-0 items-center gap-6">
           <Link href="/" aria-label="Nebula ana sayfa" className="flex items-center gap-2 text-lg font-bold text-ink rounded-md">
@@ -127,6 +134,7 @@ export function AppHeader({ actions, maxWidth = "max-w-6xl" }: AppHeaderProps) {
           <div className={`${maxWidth} mx-auto px-4 pb-3 flex flex-wrap items-center gap-2 sm:hidden`}>{rightActions}</div>
         </div>
       )}
-    </header>
+      </header>
+    </>
   );
 }

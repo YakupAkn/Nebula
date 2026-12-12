@@ -58,7 +58,7 @@ async function authFetch(input: string, init: RequestInit = {}): Promise<Respons
 }
 
 const input =
-  "w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400";
+  "w-full bg-surface border border-line rounded-xl px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-subtle focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400";
 
 export default function AdminPage() {
   const router = useRouter();
@@ -220,7 +220,7 @@ export default function AdminPage() {
 
   if (pageState === "loading") {
     return (
-      <main className="min-h-screen bg-[#fafafa] flex items-center justify-center text-sm text-slate-500">
+      <main className="min-h-screen bg-canvas flex items-center justify-center text-sm text-ink-subtle">
         Yükleniyor...
       </main>
     );
@@ -230,12 +230,12 @@ export default function AdminPage() {
 
   if (pageState === "forbidden" || pageState === "error") {
     return (
-      <main className="min-h-screen bg-[#fafafa] flex items-center justify-center p-4">
+      <main className="min-h-screen bg-canvas flex items-center justify-center p-4">
         <div className="max-w-sm text-center">
-          <h1 className="text-lg font-bold text-slate-900 mb-2">
+          <h1 className="text-lg font-bold text-ink mb-2">
             {pageState === "forbidden" ? "Erişim yok" : "Bir sorun oluştu"}
           </h1>
-          <p className="text-sm text-slate-500 mb-4">
+          <p className="text-sm text-ink-subtle mb-4">
             {pageState === "forbidden" ? "Bu sayfa yalnızca yöneticilere açık." : pageError}
           </p>
           <Link href="/" className="text-sm text-indigo-600 font-medium">
@@ -247,13 +247,13 @@ export default function AdminPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#fafafa] font-sans">
-      <header className="bg-white border-b border-slate-200">
+    <main className="min-h-screen bg-canvas font-sans">
+      <header className="bg-surface border-b border-line">
         <div className="max-w-6xl mx-auto px-4 md:px-8 h-16 flex items-center justify-between">
-          <h1 className="text-lg font-black text-slate-900 tracking-tight">
-            Nebula <span className="text-slate-400 font-semibold">/ Duyurular</span>
+          <h1 className="text-lg font-black text-ink tracking-tight">
+            Nebula <span className="text-ink-subtle font-semibold">/ Duyurular</span>
           </h1>
-          <Link href="/" className="text-xs text-slate-500 hover:text-indigo-600 font-semibold">
+          <Link href="/" className="text-xs text-ink-subtle hover:text-indigo-600 font-semibold">
             Panoya dön
           </Link>
         </div>
@@ -262,13 +262,13 @@ export default function AdminPage() {
       <div className="max-w-6xl mx-auto p-4 md:p-8 grid grid-cols-1 lg:grid-cols-5 gap-6">
         {/* Yazım */}
         <section className="lg:col-span-3 space-y-5">
-          <div className="bg-white border border-slate-200 rounded-2xl p-5 space-y-4">
+          <div className="bg-surface border border-line rounded-2xl p-5 space-y-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-600 mb-1.5">Konu</label>
+              <label className="block text-xs font-semibold text-ink-muted mb-1.5">Konu</label>
               <input value={subject} onChange={(e) => setSubject(e.target.value)} maxLength={200} placeholder="Nebula'da yeni: ..." className={input} />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-600 mb-1.5">Mesaj</label>
+              <label className="block text-xs font-semibold text-ink-muted mb-1.5">Mesaj</label>
               <textarea
                 value={body}
                 onChange={(e) => setBody(e.target.value)}
@@ -276,27 +276,27 @@ export default function AdminPage() {
                 placeholder={`Merhaba ${NAME_TOKEN},\n\nBu hafta yeni ne var...`}
                 className={`${input} resize-y`}
               />
-              <p className="text-[11px] text-slate-400 mt-1.5">
+              <p className="text-[11px] text-ink-subtle mt-1.5">
                 Düz metin. Boş satır yeni paragraf açar, https:// adresleri bağlantı olur, {NAME_TOKEN} alıcının adıyla
                 değişir. Abonelikten çık bağlantısı otomatik eklenir.
               </p>
             </div>
           </div>
 
-          <div className="bg-white border border-slate-200 rounded-2xl p-5">
+          <div className="bg-surface border border-line rounded-2xl p-5">
             <div className="flex items-center justify-between mb-3">
-              <h2 className="text-sm font-semibold text-slate-800">Önizleme</h2>
+              <h2 className="text-sm font-semibold text-ink">Önizleme</h2>
               <button onClick={() => setShowPreview((v) => !v)} className="text-xs text-indigo-600 font-medium">
                 {showPreview ? "Gizle" : "Göster"}
               </button>
             </div>
             {showPreview && (
-              <iframe title="E-posta önizleme" sandbox="" srcDoc={preview.html} className="w-full h-[420px] rounded-xl border border-slate-200 bg-white" />
+              <iframe title="E-posta önizleme" sandbox="" srcDoc={preview.html} className="w-full h-[420px] rounded-xl border border-line bg-surface" />
             )}
           </div>
 
-          <div className="bg-white border border-slate-200 rounded-2xl p-5">
-            <h2 className="text-sm font-semibold text-slate-800 mb-3">Gönder</h2>
+          <div className="bg-surface border border-line rounded-2xl p-5">
+            <h2 className="text-sm font-semibold text-ink mb-3">Gönder</h2>
             <div className="grid grid-cols-3 gap-2 mb-4">
               {(
                 [
@@ -310,15 +310,15 @@ export default function AdminPage() {
                   type="button"
                   onClick={() => setAudience(id)}
                   className={`p-3 rounded-xl border text-left transition-all ${
-                    audience === id ? "border-indigo-500 bg-indigo-50 ring-1 ring-indigo-500" : "border-slate-200 hover:border-slate-300"
+                    audience === id ? "border-indigo-500 bg-indigo-50 ring-1 ring-indigo-500" : "border-line hover:border-line-strong"
                   }`}
                 >
-                  <div className="text-xs font-semibold text-slate-800">{label}</div>
-                  <div className="text-[11px] text-slate-500 mt-0.5">{count} kişi</div>
+                  <div className="text-xs font-semibold text-ink">{label}</div>
+                  <div className="text-[11px] text-ink-subtle mt-0.5">{count} kişi</div>
                 </button>
               ))}
             </div>
-            <p className="text-[11px] text-slate-400 mb-4">
+            <p className="text-[11px] text-ink-subtle mb-4">
               Yalnızca e-posta almayı kabul etmiş kullanıcılar listelenir ve onlara gönderilir.
             </p>
 
@@ -353,7 +353,7 @@ export default function AdminPage() {
               <button
                 onClick={() => send("test")}
                 disabled={sending !== null}
-                className="px-4 py-2.5 bg-white hover:bg-slate-50 disabled:opacity-50 text-slate-700 text-xs font-semibold rounded-xl border border-slate-200"
+                className="px-4 py-2.5 bg-surface hover:bg-surface-2 disabled:opacity-50 text-ink-muted text-xs font-semibold rounded-xl border border-line"
               >
                 {sending === "test" ? "Gönderiliyor..." : "Test gönder (bana)"}
               </button>
@@ -370,35 +370,35 @@ export default function AdminPage() {
 
         {/* Kullanıcılar + geçmiş */}
         <section className="lg:col-span-2 space-y-5">
-          <div className="bg-white border border-slate-200 rounded-2xl p-5">
-            <h2 className="text-sm font-semibold text-slate-800 mb-3">Kullanıcılar ({recipients.length})</h2>
+          <div className="bg-surface border border-line rounded-2xl p-5">
+            <h2 className="text-sm font-semibold text-ink mb-3">Kullanıcılar ({recipients.length})</h2>
             <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Ad veya e-posta ara" className={`${input} mb-3`} />
             {audience === "selected" && (
               <div className="flex gap-3 text-[11px] font-medium mb-2">
                 <button onClick={() => setSelected(new Set(filtered.map((r) => r.id)))} className="text-indigo-600">
                   Görünenleri seç
                 </button>
-                <button onClick={() => setSelected(new Set())} className="text-slate-500">
+                <button onClick={() => setSelected(new Set())} className="text-ink-subtle">
                   Temizle
                 </button>
               </div>
             )}
             <ul className="max-h-[420px] overflow-y-auto divide-y divide-slate-100">
-              {filtered.length === 0 && <li className="py-6 text-center text-xs text-slate-400">Kullanıcı bulunamadı.</li>}
+              {filtered.length === 0 && <li className="py-6 text-center text-xs text-ink-subtle">Kullanıcı bulunamadı.</li>}
               {filtered.map((r) => (
                 <li key={r.id} className="flex items-center gap-3 py-2.5">
                   {audience === "selected" && (
                     <input type="checkbox" checked={selected.has(r.id)} onChange={() => toggleSelected(r.id)} className="h-4 w-4 accent-indigo-500" />
                   )}
                   <div className="min-w-0 flex-1">
-                    <div className="text-xs font-medium text-slate-800 truncate">{r.fullName || "—"}</div>
-                    <div className="text-[11px] text-slate-500 truncate">{r.email}</div>
+                    <div className="text-xs font-medium text-ink truncate">{r.fullName || "—"}</div>
+                    <div className="text-[11px] text-ink-subtle truncate">{r.email}</div>
                   </div>
                   <button
                     onClick={() => toggleBeta(r)}
                     title="Beta test grubuna ekle / çıkar"
                     className={`text-[10px] font-bold px-2 py-1 rounded-full border transition-all ${
-                      r.betaTester ? "bg-indigo-100 text-indigo-700 border-indigo-200" : "bg-white text-slate-400 border-slate-200 hover:text-slate-600"
+                      r.betaTester ? "bg-indigo-100 text-indigo-700 border-indigo-200" : "bg-surface text-ink-subtle border-line hover:text-ink-muted"
                     }`}
                   >
                     BETA
@@ -408,23 +408,23 @@ export default function AdminPage() {
             </ul>
           </div>
 
-          <div className="bg-white border border-slate-200 rounded-2xl p-5">
-            <h2 className="text-sm font-semibold text-slate-800 mb-3">
+          <div className="bg-surface border border-line rounded-2xl p-5">
+            <h2 className="text-sm font-semibold text-ink mb-3">
               Geçmiş
               {quota && (
-                <span className="ml-2 text-[11px] font-medium text-slate-400">
+                <span className="ml-2 text-[11px] font-medium text-ink-subtle">
                   Son 24 saat: {quota.used}/{quota.limit} e-posta
                 </span>
               )}
             </h2>
             {history.length === 0 ? (
-              <p className="text-xs text-slate-400">Henüz duyuru gönderilmedi.</p>
+              <p className="text-xs text-ink-subtle">Henüz duyuru gönderilmedi.</p>
             ) : (
               <ul className="divide-y divide-slate-100">
                 {history.map((h) => (
                   <li key={h.id} className="py-2.5">
-                    <div className="text-xs font-medium text-slate-800 truncate">{h.subject}</div>
-                    <div className="text-[11px] text-slate-500 mt-0.5">
+                    <div className="text-xs font-medium text-ink truncate">{h.subject}</div>
+                    <div className="text-[11px] text-ink-subtle mt-0.5">
                       {AUDIENCE_LABEL[h.audience]} · {h.sent_count}/{h.recipient_count}
                       {h.failed_count > 0 && ` · ${h.failed_count} hata`} · {new Date(h.created_at).toLocaleString("tr-TR")}
                     </div>

@@ -199,7 +199,7 @@ export default function MembersPage() {
     <div className="min-h-screen bg-canvas">
       <AppHeader />
 
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-10">
+      <main id="icerik" className="max-w-6xl mx-auto px-4 sm:px-6 py-10">
         <div className="mb-8">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand">Takım</p>
           <h1 className="text-2xl font-bold text-ink mt-2">Üyeler</h1>

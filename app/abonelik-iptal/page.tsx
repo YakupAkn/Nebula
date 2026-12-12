@@ -37,22 +37,22 @@ function UnsubscribeCard() {
   };
 
   return (
-    <div className="w-full max-w-md bg-white border border-slate-200 rounded-2xl p-8 shadow-sm text-center">
-      <h1 className="text-xl font-bold text-slate-900 mb-2">E-posta aboneliği</h1>
+    <div className="w-full max-w-md bg-surface border border-line rounded-2xl p-8 shadow-sm text-center">
+      <h1 className="text-xl font-bold text-ink mb-2">E-posta aboneliği</h1>
 
       {invalid ? (
-        <p className="text-sm text-slate-500">Bu bağlantı geçersiz görünüyor. E-postadaki bağlantıyı tekrar açmayı dene.</p>
+        <p className="text-sm text-ink-subtle">Bu bağlantı geçersiz görünüyor. E-postadaki bağlantıyı tekrar açmayı dene.</p>
       ) : status === "done" ? (
         <>
-          <p className="text-sm text-slate-600 mb-1 font-medium">Aboneliğin iptal edildi.</p>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-ink-muted mb-1 font-medium">Aboneliğin iptal edildi.</p>
+          <p className="text-sm text-ink-subtle">
             Artık Nebula&apos;dan yenilik ve kampanya e-postaları almayacaksın. Hesabınla ilgili önemli bildirimler
             (giriş bağlantısı gibi) yine gelebilir.
           </p>
         </>
       ) : (
         <>
-          <p className="text-sm text-slate-500 mb-6">
+          <p className="text-sm text-ink-subtle mb-6">
             Nebula&apos;dan yenilik ve kampanya e-postaları almayı bırakmak istediğini onayla.
           </p>
           {status === "error" && (
@@ -63,7 +63,7 @@ function UnsubscribeCard() {
           <button
             onClick={confirm}
             disabled={status === "loading"}
-            className="w-full bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white text-sm font-medium py-2.5 rounded-xl transition-all"
+            className="w-full bg-strong hover:bg-strong-hover disabled:opacity-50 text-white text-sm font-medium py-2.5 rounded-xl transition-all"
           >
             {status === "loading" ? "İptal ediliyor..." : "Abonelikten çık"}
           </button>
@@ -79,7 +79,7 @@ function UnsubscribeCard() {
 
 export default function UnsubscribePage() {
   return (
-    <main className="min-h-screen bg-[#fafafa] flex items-center justify-center p-4">
+    <main className="min-h-screen bg-canvas flex items-center justify-center p-4">
       <Suspense fallback={null}>
         <UnsubscribeCard />
       </Suspense>

@@ -57,6 +57,15 @@ export function TaskCard({ task, onDelete, onTaskClick }: TaskCardProps) {
       {...attributes}
       {...listeners}
       onClick={() => onTaskClick(task)}
+      onKeyDown={(event) => {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          onTaskClick(task);
+        }
+      }}
+      role="button"
+      tabIndex={0}
+      aria-label={`${task.title} görevini aç`}
       className="bg-surface p-4 pl-5 rounded-xl border border-line shadow-sm hover:shadow-md hover:border-brand-line transition-all cursor-grab active:cursor-grabbing group relative select-none overflow-hidden"
     >
       <div
