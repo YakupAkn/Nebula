@@ -77,6 +77,42 @@
   --on-strong: #0b1220;
 }
 
+/* Değişiklik öncesi Nebula görünümü: açık zemin, indigo vurgular. */
+.legacy {
+  color-scheme: light;
+
+  --canvas: #fafafa;
+  --surface: #ffffff;
+  --surface-2: #f8fafc;
+  --surface-3: #f1f5f9;
+  --line: #e2e8f0;
+  --line-strong: #cbd5e1;
+
+  --ink: #0f172a;
+  --ink-muted: #475569;
+  --ink-subtle: #64748b;
+
+  --brand: #4f46e5;
+  --brand-soft: #eef2ff;
+  --brand-line: #c7d2fe;
+
+  --success: #047857;
+  --success-soft: #ecfdf5;
+  --success-line: #a7f3d0;
+
+  --warn: #b45309;
+  --warn-soft: #fffbeb;
+  --warn-line: #fde68a;
+
+  --danger: #be123c;
+  --danger-soft: #fff1f2;
+  --danger-line: #fecdd3;
+
+  --strong: #0f172a;
+  --strong-hover: #1e293b;
+  --on-strong: #ffffff;
+}
+
 @theme inline {
   --color-background: var(--canvas);
   --color-foreground: var(--ink);

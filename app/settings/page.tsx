@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { AppHeader } from "@/components/AppHeader";
 import { SettingsSkeleton } from "@/components/ui/Skeleton";
+import { ThemeSettings } from "@/components/ThemeSettings";
 import { readLastOrg } from "@/lib/hash-route";
 
 interface Organization {
@@ -205,6 +206,10 @@ export default function SettingsPage() {
               </select>
             </label>
           )}
+        </div>
+
+        <div className="mb-6">
+          <ThemeSettings />
         </div>
 
         {organizations.length === 0 ? (

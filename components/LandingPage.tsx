@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useTheme } from 'next-themes';
 import { ThemeToggle } from './ThemeToggle';
+import { LandingKanban } from './LandingKanban';
 
 interface LandingPageProps {
   onStart: () => void;
@@ -30,7 +31,7 @@ export default function LandingPage({ onStart }: LandingPageProps) {
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [menuOpen]);
 
-  const isDark = !mounted || resolvedTheme !== 'light';
+  const isDark = !mounted || resolvedTheme === 'dark';
 
   return (
     <div
@@ -224,66 +225,7 @@ export default function LandingPage({ onStart }: LandingPageProps) {
               isDark ? 'border-zinc-800 bg-zinc-950' : 'border-zinc-200 bg-white shadow-xl'
             }`}
           >
-            <div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-3">
-              {[
-                {
-                  dot: 'bg-indigo-500',
-                  title: 'Yapılacaklar',
-                  count: 4,
-                  cards: ["API endpoint'leri oluştur", 'Login sayfası tasarımı', 'Veritabanı şeması'],
-                  extra: '',
-                },
-                {
-                  dot: 'bg-amber-500',
-                  title: 'Devam Edenler',
-                  count: 3,
-                  cards: ['Authentication sistemi', 'Sürükle-bırak optimizasyonu'],
-                  extra: 'border border-amber-500/30',
-                },
-                {
-                  dot: 'bg-emerald-500',
-                  title: 'Tamamlananlar',
-                  count: 7,
-                  cards: ['Landing page tasarımı', 'Supabase entegrasyonu'],
-                  extra: 'line-through',
-                },
-              ].map((column) => (
-                <div
-                  key={column.title}
-                  className={`rounded-2xl p-4 sm:p-5 ${isDark ? 'bg-zinc-900' : 'bg-zinc-100'}`}
-                >
-                  <div className="mb-4 flex items-center justify-between sm:mb-6">
-                    <div className="flex items-center gap-2">
-                      <span aria-hidden="true" className={`h-3 w-3 rounded-full ${column.dot}`} />
-                      <span className="text-sm font-semibold">{column.title}</span>
-                    </div>
-                    <span
-                      className={`rounded-md px-2 py-1 text-xs ${
-                        isDark ? 'bg-zinc-800 text-zinc-400' : 'bg-white text-zinc-500'
-                      }`}
-                    >
-                      {column.count}
-                    </span>
-                  </div>
-                  <div className="space-y-3">
-                    {column.cards.map((title) => (
-                      <div
-                        key={title}
-                        className={`rounded-xl p-3.5 text-sm sm:p-4 ${column.extra} ${
-                          isDark ? 'bg-zinc-800' : 'bg-white shadow-sm'
-                        } ${column.title === 'Tamamlananlar' ? 'opacity-75' : ''}`}
-                      >
-                        {title}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <p className={`mt-6 text-center text-xs ${isDark ? 'text-zinc-500' : 'text-zinc-400'}`}>
-              Bu sadece bir önizleme · Gerçek uygulamada sürükle-bırak, gerçek zamanlı güncelleme ve daha fazlası var
-            </p>
+            <LandingKanban isDark={isDark} />
           </div>
         </section>
 

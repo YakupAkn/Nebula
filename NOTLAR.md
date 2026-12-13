@@ -28,6 +28,17 @@
   owner + son-sahip + kendini-çıkarma kontrolleri hem API'de hem SQL fonksiyonunda.
 - Landing sayfası artık `next-themes` kullanıyor; kendi localStorage mantığı kaldırıldı.
 - three.js CDN yerine yerel paketten dinamik import ediliyor (`StarBackground`).
+- Ayarlar > Tema: dört seçenek — Sistem ("bu tema" = cihaz görünümü), Aydınlık, Karanlık ve
+  Eski tema. Eski tema, değişiklik öncesi açık/indigo paleti `globals.css` içindeki `.legacy`
+  sınıfıyla geri getirir; `next-themes` `themes` listesine eklendi. Seçim `nebula-theme` anahtarında.
+- Arşivleme: yeni migration yerine mevcut şemadaki `status` alanı kullanılıyor (`status = "Arşiv"`).
+  Pano yalnızca üç kolonu çizdiği için arşivlenen görev görünmez olur, kayıt silinmez.
+  Ayrı bir "Arşiv" görünümü/geri alma ekranı henüz yok.
+- Görev sürüklerken ekranın solunda arşiv, sağında çöp hedefi belirir (`TaskActionZones`).
+  Hedefin üzerine gelince kutu içe doğru kayar ve büyür. Çöpe bırakma `ConfirmDialog` ile onay ister.
+- Landing'deki "Nasıl görünüyor?" bölümü gerçek `@dnd-kit` kanbanına dönüştü (`LandingKanban`).
+  Yerel state kullanır, veri kaydetmez; "Demoyu sıfırla" ile başlangıç durumuna döner.
+  Klavye sürüklemede ok tuşları kartı komşu kolonun ortasına taşır.
 
 ## Test edilemeyenler
 
@@ -39,5 +50,10 @@
   indireceği için uygulanmadı.
 - Tarayıcıda gerçek ekran okuyucu / klavye turu ve mobil cihaz testi yapılmadı; kod düzeyinde
   `role`, `aria-*`, odak tuzağı ve responsive sınıflar eklendi.
+- Oturum açılmadığı için `/settings` ve pano ekranındaki arşiv/çöp hedefleri **canlı test edilemedi**;
+  bu bileşenler yalnızca tip kontrolü + build ile doğrulandı. Tema seçicisi geçici bir önizleme
+  rotasında dört seçenek için denenip (sınıf ve `localStorage` doğru) rota silindi.
+- Landing kanbanı tarayıcıda fare ve klavye ile sürükleme, kolon değişimi ve demo sıfırlama
+  açısından test edildi (açık ve koyu temada).
 
 

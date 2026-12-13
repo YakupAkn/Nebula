@@ -26,6 +26,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       attribute="class"
       defaultTheme="system"
       enableSystem
+      themes={["light", "dark", "legacy"]}
       storageKey="nebula-theme"
       disableTransitionOnChange
     >

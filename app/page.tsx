@@ -11,6 +11,8 @@ import { ProfileDropdown } from "../components/ProfileDropdown";
 import { OrgSetup } from "../components/OrgSetup";
 import { ProjectSetup } from "../components/ProjectSetup";
 import { OrgMembers } from "../components/OrgMembers";
+import { TaskActionZones, ARCHIVE_ZONE_ID, TRASH_ZONE_ID } from "../components/TaskActionZones";
+import { ConfirmDialog } from "../components/ui/ConfirmDialog";
 import { Login } from "../components/Login";
 import { InviteAccept } from "../components/InviteAccept";
 import { WelcomeOnboarding } from "../components/WelcomeOnboarding";
@@ -92,6 +94,9 @@ export default function Home() {
   const [legalOnly, setLegalOnly] = useState(false);
   const [showTour, setShowTour] = useState(false);
   const [userId, setUserId] = useState<string | null>(null);
+  const [draggingId, setDraggingId] = useState<string | null>(null);
+  const [pendingDeleteTask, setPendingDeleteTask] = useState<Task | null>(null);
+  const [actionNotice, setActionNotice] = useState<string | null>(null);
 
   const isFormOpen = route.modal === "yeni-gorev";
   const showOrgMembers = route.modal === "uyeler";
@@ -530,6 +535,23 @@ export default function Home() {
     if (error) fetchTasks();
   };
 
+  const handleArchiveTask = async (task: Task) => {
+    // Arşivlenen görev panodan kalkar; kayıt silinmez (status = "Arşiv").
+    setTasks((prevTasks) => prevTasks.filter((t) => t.id !== task.id));
+    setActionNotice(`"${task.title}" arşivlendi.`);
+    const { error } = await supabase
+      .from("tasks")
+      .update({ status: "Arşiv", position: 0 })
+      .eq("id", task.id);
+    if (error) fetchTasks();
+  };
+
+  useEffect(() => {
+    if (!actionNotice) return;
+    const timer = setTimeout(() => setActionNotice(null), 3200);
+    return () => clearTimeout(timer);
+  }, [actionNotice]);
+
   const handleUpdateDescription = async (id: string, description: string) => {
     setTasks((prevTasks) =>
       prevTasks.map((t) => (t.id === id ? { ...t, description } : t))
@@ -566,6 +588,7 @@ export default function Home() {
 
   const handleDragEnd = async (event: DragEndEvent) => {
     const { active, over } = event;
+    setDraggingId(null);
     if (!over) return;
 
     const activeId = String(active.id);
@@ -575,6 +598,16 @@ export default function Home() {
 
     const activeTask = tasks.find((t) => t.id === activeId);
     if (!activeTask) return;
+
+    // Sol/sağdaki arşiv ve çöp hedefleri
+    if (overId === ARCHIVE_ZONE_ID) {
+      await handleArchiveTask(activeTask);
+      return;
+    }
+    if (overId === TRASH_ZONE_ID) {
+      setPendingDeleteTask(activeTask);
+      return;
+    }
 
     const isOverColumn = COLUMNS.includes(overId);
     const targetStatus = isOverColumn
@@ -686,7 +719,13 @@ export default function Home() {
   }
 
   return (
-    <DndContext sensors={sensors} collisionDetection={closestCorners} onDragEnd={handleDragEnd}>
+    <DndContext
+      sensors={sensors}
+      collisionDetection={closestCorners}
+      onDragStart={(event) => setDraggingId(String(event.active.id))}
+      onDragCancel={() => setDraggingId(null)}
+      onDragEnd={handleDragEnd}
+    >
       {showOnboarding && userId && (
         <WelcomeOnboarding
           userId={userId}
@@ -851,6 +890,36 @@ export default function Home() {
             currentUserEmail={session.user.email ?? null}
           />
         </main>
+
+        {draggingId && <TaskActionZones />}
+
+        {actionNotice && (
+          <div
+            role="status"
+            className="fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-xl border border-line bg-surface px-4 py-2.5 text-sm font-medium text-ink shadow-lg"
+          >
+            {actionNotice}
+          </div>
+        )}
+
+        <ConfirmDialog
+          open={Boolean(pendingDeleteTask)}
+          title="Görevi sil"
+          description={
+            pendingDeleteTask
+              ? `"${pendingDeleteTask.title}" görevi kalıcı olarak silinecek. Bu işlem geri alınamaz.`
+              : undefined
+          }
+          confirmLabel="Sil"
+          busy={false}
+          onCancel={() => setPendingDeleteTask(null)}
+          onConfirm={async () => {
+            if (!pendingDeleteTask) return;
+            const id = pendingDeleteTask.id;
+            setPendingDeleteTask(null);
+            await handleDeleteTask(id);
+          }}
+        />
 
       </div>
     </DndContext>
