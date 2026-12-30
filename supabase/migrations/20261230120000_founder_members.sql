@@ -265,7 +265,7 @@ begin
     return;
   end if;
 
-  insert into public.organization_subscriptions (
+  insert into public.organization_subscriptions as s (
     organization_id,
     plan,
     billing_cycle,
@@ -298,8 +298,8 @@ begin
     founder_grant = true,
     founder_grant_ends_at = excluded.founder_grant_ends_at,
     updated_at = now()
-  where public.organization_subscriptions.plan = 'FREE'
-     or public.organization_subscriptions.founder_grant = true;
+  where s.plan = 'FREE'
+     or s.founder_grant = true;
 end;
 $$;
 
