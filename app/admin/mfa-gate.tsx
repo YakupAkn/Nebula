@@ -7,7 +7,7 @@ import { supabase } from "@/lib/supabase";
 type Mode = "loading" | "verify" | "enroll" | "error";
 
 const field =
-  "w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-center text-lg tracking-[0.4em] text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400";
+  "w-full bg-surface border border-line rounded-xl px-3.5 py-2.5 text-center text-lg tracking-[0.4em] text-ink focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400";
 
 /**
  * Admin sayfası için ikinci adım (TOTP, Supabase MFA). Sunucu yalnızca aal2 oturumlarına izin verir.
@@ -86,28 +86,28 @@ export default function MfaGate() {
   };
 
   return (
-    <main className="min-h-screen bg-[#fafafa] flex items-center justify-center p-4">
-      <div className="w-full max-w-sm bg-white border border-slate-200 rounded-2xl p-7 shadow-sm text-center space-y-4">
-        <h1 className="text-lg font-bold text-slate-900">Yönetici doğrulaması</h1>
+    <main className="min-h-screen bg-canvas flex items-center justify-center p-4">
+      <div className="w-full max-w-sm bg-surface border border-line rounded-2xl p-7 shadow-sm text-center space-y-4">
+        <h1 className="text-lg font-bold text-ink">Yönetici doğrulaması</h1>
 
-        {mode === "loading" && <p className="text-sm text-slate-500">Yükleniyor...</p>}
+        {mode === "loading" && <p className="text-sm text-ink-subtle">Yükleniyor...</p>}
 
         {mode === "error" && <p className="text-sm text-red-600">{error}</p>}
 
         {mode === "enroll" && (
           <>
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-ink-subtle">
               İlk kurulum: Google Authenticator, Authy veya benzeri bir uygulamayla QR kodu tara, çıkan 6 haneli kodu gir.
             </p>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={qr} alt="TOTP QR kodu" className="mx-auto w-44 h-44" />
-            <p className="text-[11px] text-slate-400 break-all">
+            <p className="text-[11px] text-ink-subtle break-all">
               Elle girmek için: <span className="font-mono">{secret}</span>
             </p>
           </>
         )}
 
-        {mode === "verify" && <p className="text-sm text-slate-500">Doğrulama uygulamandaki 6 haneli kodu gir.</p>}
+        {mode === "verify" && <p className="text-sm text-ink-subtle">Doğrulama uygulamandaki 6 haneli kodu gir.</p>}
 
         {(mode === "verify" || mode === "enroll") && (
           <>
@@ -131,7 +131,7 @@ export default function MfaGate() {
           </>
         )}
 
-        <Link href="/" className="block text-xs text-slate-500 hover:text-indigo-600 font-medium">
+        <Link href="/" className="block text-xs text-ink-subtle hover:text-indigo-600 font-medium">
           Nebula&apos;ya dön
         </Link>
       </div>

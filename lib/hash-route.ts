@@ -22,6 +22,8 @@ export type RouteModal = "yeni-gorev" | "uyeler";
 
 export interface Route {
   view: RouteView;
+  /** #projeler/<orgId> — seçili organizasyon (yalnızca proje listesinde) */
+  organizationId: string | null;
   projectId: string | null;
   taskId: string | null;
   modal: RouteModal | null;
@@ -30,7 +32,14 @@ export interface Route {
 
 const ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
 const ROUTE_EVENT = "nebula:hashroute";
-const EMPTY: Route = { view: "ana", projectId: null, taskId: null, modal: null, inviteToken: null };
+const EMPTY: Route = {
+  view: "ana",
+  organizationId: null,
+  projectId: null,
+  taskId: null,
+  modal: null,
+  inviteToken: null,
+};
 
 function safeDecode(value: string | undefined): string | undefined {
   if (value === undefined) return undefined;
@@ -53,7 +62,7 @@ export function parseHash(hash: string): Route {
     case "organizasyon":
       return { ...EMPTY, view: "organizasyon" };
     case "projeler":
-      return { ...EMPTY, view: "projeler" };
+      return { ...EMPTY, view: "projeler", organizationId: a && ID_PATTERN.test(a) ? a : null };
     case "pano": {
       const projectId = a && ID_PATTERN.test(a) ? a : null;
       let modal: RouteModal | null = null;
@@ -64,7 +73,7 @@ export function parseHash(hash: string): Route {
         else if (b === "gorev" && c && ID_PATTERN.test(c)) taskId = c;
         else if (b === "davet" && c && ID_PATTERN.test(c)) inviteToken = c;
       }
-      return { view: "pano", projectId, taskId, modal, inviteToken };
+      return { ...EMPTY, view: "pano", projectId, taskId, modal, inviteToken };
     }
     default:
       return EMPTY;
@@ -80,7 +89,9 @@ export function buildHash(route: RouteTarget): string {
     case "organizasyon":
       return "#organizasyon";
     case "projeler":
-      return "#projeler";
+      return route.organizationId
+        ? `#projeler/${encodeURIComponent(route.organizationId)}`
+        : "#projeler";
     case "pano": {
       if (!route.projectId) return "#pano";
       let hash = `#pano/${encodeURIComponent(route.projectId)}`;
@@ -153,6 +164,7 @@ export function closeOverlay(route: Route) {
 }
 
 const LAST_PROJECT_KEY = "nebula:last-project";
+const LAST_ORG_KEY = "nebula:last-org";
 
 export function readLastProject(): string | null {
   try {
@@ -169,6 +181,24 @@ export function writeLastProject(projectId: string | null) {
     else window.localStorage.removeItem(LAST_PROJECT_KEY);
   } catch {
     /* localStorage kapalı olabilir, sorun değil */
+  }
+}
+
+export function readLastOrg(): string | null {
+  try {
+    const value = window.localStorage.getItem(LAST_ORG_KEY);
+    return value && ID_PATTERN.test(value) ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+export function writeLastOrg(organizationId: string | null) {
+  try {
+    if (organizationId) window.localStorage.setItem(LAST_ORG_KEY, organizationId);
+    else window.localStorage.removeItem(LAST_ORG_KEY);
+  } catch {
+    /* sorun değil */
   }
 }
 

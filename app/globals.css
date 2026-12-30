@@ -1,35 +1,160 @@
 @import "tailwindcss";
 
+/* Karanlık tema sınıf tabanlı: <html class="dark">. next-themes yönetir. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+
+  /* Yüzeyler */
+  --canvas: #fafafa;
+  --surface: #ffffff;
+  --surface-2: #f8fafc;
+  --surface-3: #f1f5f9;
+  --line: #e2e8f0;
+  --line-strong: #cbd5e1;
+
+  /* Metin */
+  --ink: #0f172a;
+  --ink-muted: #475569;
+  --ink-subtle: #64748b;
+
+  /* Vurgu */
+  --brand: #4338ca;
+  --brand-soft: #eef2ff;
+  --brand-line: #c7d2fe;
+
+  --success: #047857;
+  --success-soft: #ecfdf5;
+  --success-line: #a7f3d0;
+
+  --warn: #b45309;
+  --warn-soft: #fffbeb;
+  --warn-line: #fde68a;
+
+  --danger: #be123c;
+  --danger-soft: #fff1f2;
+  --danger-line: #fecdd3;
+
+  /* Koyu zeminli butonlar */
+  --strong: #0f172a;
+  --strong-hover: #1e293b;
+  --on-strong: #ffffff;
+}
+
+.dark {
+  color-scheme: dark;
+
+  --canvas: #070c16;
+  --surface: #0f1728;
+  --surface-2: #141d31;
+  --surface-3: #1a2438;
+  --line: #26324c;
+  --line-strong: #384662;
+
+  --ink: #f1f5f9;
+  --ink-muted: #cbd5e1;
+  --ink-subtle: #94a3b8;
+
+  --brand: #a5b4fc;
+  --brand-soft: rgba(99, 102, 241, 0.16);
+  --brand-line: rgba(99, 102, 241, 0.38);
+
+  --success: #6ee7b7;
+  --success-soft: rgba(16, 185, 129, 0.14);
+  --success-line: rgba(16, 185, 129, 0.32);
+
+  --warn: #fcd34d;
+  --warn-soft: rgba(245, 158, 11, 0.14);
+  --warn-line: rgba(245, 158, 11, 0.32);
+
+  --danger: #fda4af;
+  --danger-soft: rgba(244, 63, 94, 0.14);
+  --danger-line: rgba(244, 63, 94, 0.32);
+
+  --strong: #e2e8f0;
+  --strong-hover: #cbd5e1;
+  --on-strong: #0b1220;
+}
+
+/* Değişiklik öncesi Nebula görünümü: açık zemin, indigo vurgular. */
+.legacy {
+  color-scheme: light;
+
+  --canvas: #fafafa;
+  --surface: #ffffff;
+  --surface-2: #f8fafc;
+  --surface-3: #f1f5f9;
+  --line: #e2e8f0;
+  --line-strong: #cbd5e1;
+
+  --ink: #0f172a;
+  --ink-muted: #475569;
+  --ink-subtle: #64748b;
+
+  --brand: #4f46e5;
+  --brand-soft: #eef2ff;
+  --brand-line: #c7d2fe;
+
+  --success: #047857;
+  --success-soft: #ecfdf5;
+  --success-line: #a7f3d0;
+
+  --warn: #b45309;
+  --warn-soft: #fffbeb;
+  --warn-line: #fde68a;
+
+  --danger: #be123c;
+  --danger-soft: #fff1f2;
+  --danger-line: #fecdd3;
+
+  --strong: #0f172a;
+  --strong-hover: #1e293b;
+  --on-strong: #ffffff;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-background: var(--canvas);
+  --color-foreground: var(--ink);
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-subtle: var(--ink-subtle);
+  --color-brand: var(--brand);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-line: var(--brand-line);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-success-line: var(--success-line);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-warn-line: var(--warn-line);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-line: var(--danger-line);
+  --color-strong: var(--strong);
+  --color-strong-hover: var(--strong-hover);
+  --color-on-strong: var(--on-strong);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
 }
 
 /* Erişilebilirlik: klavye ile gezinirken görünür odak halkası.
    Katmansız yazıldığı için Tailwind'in outline-none sınıflarını da ezer. */
 :focus-visible {
-  outline: 2px solid #6366f1;
+  outline: 2px solid var(--brand);
   outline-offset: 2px;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
 }
 
 /* ==========================================
@@ -40,6 +165,11 @@ body {
 :root {
   --sk-base: #e6e8ec;
   --sk-shine: #f5f6f8;
+}
+
+.dark {
+  --sk-base: rgba(255, 255, 255, 0.07);
+  --sk-shine: rgba(255, 255, 255, 0.14);
 }
 
 [data-skeleton-tone="dark"] {
@@ -69,9 +199,31 @@ body {
   }
 }
 
+/* Ekran okuyucular için görünmez metin (Tailwind sr-only ile aynı) */
+.sr-only-focusable:not(:focus):not(:focus-within) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .skeleton {
     animation: none;
     background-image: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

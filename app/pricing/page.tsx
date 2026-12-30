@@ -46,14 +46,14 @@ export default function PricingPage() {
   };
 
   const handleMockCheckout = () => {
-    setCheckoutNotice("Gerçek ödeme altyapısı henüz bağlanmadı. Önce plan sistemi ve webhook altyapısı kurulacak.");
+    setCheckoutNotice("Plan limitleri ve abonelik altyapısı hazır. iyzico ödeme altyapısı bağlanınca bu adım güvenli ödeme sayfasına yönlendirecek; ödeme sonrası planınızı Planım sayfasından yönetebileceksiniz.");
   };
 
   const currentPlan = selectedPlan ? PLAN_PRICING[selectedPlan] : null;
   const currentPrice = currentPlan
     ? cycle === "monthly"
       ? currentPlan.price.monthly
-      : Math.round(currentPlan.price.yearly / 12)
+      : currentPlan.price.yearly
     : 0;
 
   return (
@@ -64,23 +64,47 @@ export default function PricingPage() {
       </div>
 
       {/* Header */}
-      <header className="relative z-10 bg-black/60 border-b border-neutral-800/80 backdrop-blur-md sticky top-0">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <Link href="/" className="flex items-center space-x-3 group">
-            <span className="w-8 h-8 rounded-lg bg-white text-black flex items-center justify-center font-black text-sm shadow-sm transition-transform group-hover:scale-105">
+      <header className="relative z-10 border-b border-neutral-800/80 bg-black/70 backdrop-blur-md sticky top-0">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+          <Link href="/" className="flex items-center gap-2.5 group shrink-0">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-sm font-black text-black shadow-sm transition-transform group-hover:scale-105">
               N
             </span>
-            <span className="font-bold text-white text-lg tracking-tight">Nebula</span>
+            <span className="text-lg font-bold tracking-tight text-white">Nebula</span>
           </Link>
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 rounded-full border border-neutral-800 bg-neutral-900/80 px-3.5 py-1.5 text-xs font-semibold text-neutral-300 transition hover:border-neutral-600 hover:bg-neutral-800 hover:text-white"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="h-4 w-4">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5 3 12m7.5-7.5L3 12m7.5 0h10.5" />
-            </svg>
-            Dashboard
-          </Link>
+
+          <nav aria-label="Fiyatlandırma menüsü" className="hidden md:flex items-center gap-1 rounded-full border border-neutral-800/80 bg-neutral-950/60 p-1">
+            <Link href="/" className="rounded-full px-3.5 py-1.5 text-xs font-semibold text-neutral-400 transition hover:bg-neutral-900 hover:text-white">
+              Projeler
+            </Link>
+            <Link href="/plan" className="rounded-full px-3.5 py-1.5 text-xs font-semibold text-neutral-400 transition hover:bg-neutral-900 hover:text-white">
+              Planım
+            </Link>
+            <Link href="/settings" className="rounded-full px-3.5 py-1.5 text-xs font-semibold text-neutral-400 transition hover:bg-neutral-900 hover:text-white">
+              Ayarlar
+            </Link>
+            <span aria-current="page" className="rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-black shadow-sm">
+              Fiyatlandırma
+            </span>
+          </nav>
+
+          <div className="flex items-center gap-2">
+            <Link
+              href="/plan"
+              className="md:hidden inline-flex items-center rounded-full border border-neutral-800 bg-neutral-900/80 px-3 py-1.5 text-xs font-semibold text-neutral-300 transition hover:border-neutral-600 hover:text-white"
+            >
+              Planım
+            </Link>
+            <Link
+              href="/"
+              className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-xs font-bold text-black transition hover:bg-neutral-200"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="h-4 w-4" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5 3 12m7.5-7.5L3 12m7.5 0h10.5" />
+              </svg>
+              Dashboard
+            </Link>
+          </div>
         </div>
       </header>
 

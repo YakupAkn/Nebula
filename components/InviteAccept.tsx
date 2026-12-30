@@ -71,16 +71,16 @@ export function InviteAccept({ session, token, onAccepted, onDecline, onSwitchAc
   const inviter = info?.inviter_name || info?.inviter_email || "Bir ekip arkadaşın";
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#fafafa] p-4">
+    <div className="min-h-screen flex items-center justify-center bg-canvas p-4">
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-black text-slate-900 tracking-tight">Nebula</h1>
-          <p className="text-slate-500 text-sm mt-2 font-medium">{session.user.email}</p>
+          <h1 className="text-3xl font-black text-ink tracking-tight">Nebula</h1>
+          <p className="text-ink-subtle text-sm mt-2 font-medium">{session.user.email}</p>
         </div>
 
-        <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+        <div className="bg-surface p-6 rounded-2xl border border-line shadow-sm">
           {!info && !loadError && (
-            <p className="text-sm text-slate-500 text-center py-6" role="status">
+            <p className="text-sm text-ink-subtle text-center py-6" role="status">
               Davet yükleniyor...
             </p>
           )}
@@ -92,7 +92,7 @@ export function InviteAccept({ session, token, onAccepted, onDecline, onSwitchAc
               </p>
               <button
                 onClick={onDecline}
-                className="w-full bg-slate-50 hover:bg-slate-100 text-slate-700 text-sm font-semibold px-4 py-2.5 rounded-lg transition-all border border-slate-200"
+                className="w-full bg-surface-2 hover:bg-surface-3 text-ink-muted text-sm font-semibold px-4 py-2.5 rounded-lg transition-all border border-line"
               >
                 Geri Dön
               </button>
@@ -101,13 +101,13 @@ export function InviteAccept({ session, token, onAccepted, onDecline, onSwitchAc
 
           {invalidMessage && (
             <div className="space-y-3">
-              <p className="text-sm text-slate-700 text-center font-medium">{invalidMessage}</p>
-              <p className="text-xs text-slate-400 text-center">
+              <p className="text-sm text-ink-muted text-center font-medium">{invalidMessage}</p>
+              <p className="text-xs text-ink-subtle text-center">
                 Daveti gönderen kişiden yeni bir link istemelisin.
               </p>
               <button
                 onClick={onDecline}
-                className="w-full bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold px-4 py-2.5 rounded-lg transition-all"
+                className="w-full bg-strong hover:bg-strong-hover text-white text-sm font-semibold px-4 py-2.5 rounded-lg transition-all"
               >
                 Tamam
               </button>
@@ -116,12 +116,12 @@ export function InviteAccept({ session, token, onAccepted, onDecline, onSwitchAc
 
           {info?.status === "valid" && (
             <div className="space-y-4">
-              <p className="text-sm text-slate-600 text-center leading-relaxed">
-                <span className="font-bold text-slate-900">{inviter}</span> seni{" "}
-                <span className="font-bold text-slate-900">{info.project_name}</span> projesine davet ediyor.
+              <p className="text-sm text-ink-muted text-center leading-relaxed">
+                <span className="font-bold text-ink">{inviter}</span> seni{" "}
+                <span className="font-bold text-ink">{info.project_name}</span> projesine davet ediyor.
               </p>
               {info.organization_name && (
-                <p className="text-xs text-slate-400 text-center">Organizasyon: {info.organization_name}</p>
+                <p className="text-xs text-ink-subtle text-center">Organizasyon: {info.organization_name}</p>
               )}
               {info.already_member && (
                 <p className="text-xs text-emerald-600 text-center font-medium">
@@ -133,14 +133,14 @@ export function InviteAccept({ session, token, onAccepted, onDecline, onSwitchAc
               <button
                 onClick={handleAccept}
                 disabled={accepting}
-                className="w-full bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white text-sm font-semibold px-4 py-2.5 rounded-lg transition-all"
+                className="w-full bg-strong hover:bg-strong-hover disabled:opacity-50 text-white text-sm font-semibold px-4 py-2.5 rounded-lg transition-all"
               >
                 {accepting ? "Katılınıyor..." : "Kabul Et"}
               </button>
               <button
                 onClick={onDecline}
                 disabled={accepting}
-                className="w-full bg-slate-50 hover:bg-slate-100 text-slate-700 text-sm font-semibold px-4 py-2.5 rounded-lg transition-all border border-slate-200"
+                className="w-full bg-surface-2 hover:bg-surface-3 text-ink-muted text-sm font-semibold px-4 py-2.5 rounded-lg transition-all border border-line"
               >
                 Şimdi Değil
               </button>
@@ -148,9 +148,9 @@ export function InviteAccept({ session, token, onAccepted, onDecline, onSwitchAc
           )}
         </div>
 
-        <p className="text-center text-xs text-slate-400 mt-4">
+        <p className="text-center text-xs text-ink-subtle mt-4">
           Yanlış hesap mı?{" "}
-          <button onClick={onSwitchAccount} className="font-semibold text-slate-600 hover:text-slate-900 underline">
+          <button onClick={onSwitchAccount} className="font-semibold text-ink-muted hover:text-ink underline">
             Başka hesapla devam et
           </button>
         </p>

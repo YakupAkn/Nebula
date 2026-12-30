@@ -134,7 +134,7 @@ export function Login({ initialError }: { initialError?: string } = {}) {
   };
 
   return (
-    <div className="relative min-h-screen flex items-center justify-center p-4 overflow-hidden selection:bg-indigo-500/30 select-none">
+    <div className="relative min-h-screen flex items-center justify-center p-4 overflow-hidden selection:bg-indigo-500/30">
       <StarBackground />
 
       {/* Kart Konteyner */}

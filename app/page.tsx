@@ -2,7 +2,8 @@
 
 import { useState, useEffect, useRef } from "react";
 import dynamic from "next/dynamic";
-import { DndContext, closestCorners, PointerSensor, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
+import { DndContext, closestCorners, KeyboardSensor, PointerSensor, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
+import { sortableKeyboardCoordinates } from "@dnd-kit/sortable";
 import { Column } from "../components/Column";
 import { TaskModal } from "../components/TaskModal";
 import { NewTaskModal } from "../components/NewTaskModal";
@@ -10,12 +11,17 @@ import { ProfileDropdown } from "../components/ProfileDropdown";
 import { OrgSetup } from "../components/OrgSetup";
 import { ProjectSetup } from "../components/ProjectSetup";
 import { OrgMembers } from "../components/OrgMembers";
+import { TaskActionZones, ARCHIVE_ZONE_ID, TRASH_ZONE_ID } from "../components/TaskActionZones";
+import { ConfirmDialog } from "../components/ui/ConfirmDialog";
 import { Login } from "../components/Login";
 import { InviteAccept } from "../components/InviteAccept";
 import { WelcomeOnboarding } from "../components/WelcomeOnboarding";
 import { AppTour } from "../components/AppTour";
 import { SecurityNoticeModal } from "../components/SecurityNoticeModal";
 import { ActivityFeed, type ActivityEvent } from "../components/ActivityHistory";
+import { ThemeToggle } from "../components/ThemeToggle";
+import { PlanBadge, PlanLimitNotice } from "../components/PlanUI";
+import { countActiveTasks, useOrganizationSubscription } from "@/lib/subscription";
 import { LEGAL } from "@/lib/legal";
 import { DashboardSkeleton } from "@/components/ui/Skeleton";
 import { supabase } from "@/lib/supabase";
@@ -25,6 +31,8 @@ import {
   closeOverlay,
   readLastProject,
   writeLastProject,
+  readLastOrg,
+  writeLastOrg,
   readAuthErrorFromUrl,
   clearAuthErrorFromUrl,
   readPendingInvite,
@@ -86,8 +94,19 @@ export default function Home() {
   const [currentUserFullName, setCurrentUserFullName] = useState<string | null>(null);
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [legalOnly, setLegalOnly] = useState(false);
+  const [founderNumber, setFounderNumber] = useState<number | null>(null);
+  const [founderOnly, setFounderOnly] = useState(false);
   const [showTour, setShowTour] = useState(false);
   const [userId, setUserId] = useState<string | null>(null);
+  const [draggingId, setDraggingId] = useState<string | null>(null);
+  const [pendingDeleteTask, setPendingDeleteTask] = useState<Task | null>(null);
+  const [actionNotice, setActionNotice] = useState<string | null>(null);
+  const [planNotice, setPlanNotice] = useState<string | null>(null);
+  const { plan, limits } = useOrganizationSubscription(organizationId);
+
+  useEffect(() => {
+    if (limits.maxTasks === null) setPlanNotice(null);
+  }, [plan, limits.maxTasks]);
 
   const isFormOpen = route.modal === "yeni-gorev";
   const showOrgMembers = route.modal === "uyeler";
@@ -144,6 +163,11 @@ export default function Home() {
   const sensors = useSensors(
     useSensor(PointerSensor, {
       activationConstraint: { distance: 5 },
+    }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+      // Enter kartı açar; Space ile klavye sürüklemesi başlar.
+      keyboardCodes: { start: ["Space"], cancel: ["Escape"], end: ["Space"] },
     })
   );
 
@@ -169,10 +193,16 @@ export default function Home() {
 
   const fetchProjectActivity = async () => {
     if (!projectId) return;
+    // Plan bazlı geçmiş penceresi: Free 7 gün, Pro 90 gün, Business sınırsız.
+    const cutoffIso =
+      limits.historyDays === null
+        ? "1970-01-01T00:00:00.000Z"
+        : new Date(Date.now() - limits.historyDays * 24 * 60 * 60 * 1000).toISOString();
     const { data, error } = await supabase
       .from("activity_events")
       .select("id, actor_name, event_type, task_title, created_at")
       .eq("project_id", projectId)
+      .gte("created_at", cutoffIso)
       .order("created_at", { ascending: false })
       .limit(15);
 
@@ -218,19 +248,34 @@ export default function Home() {
       .from("organization_members")
       .select("organization_id")
       .eq("user_id", userId)
-      .limit(1)
-      .maybeSingle();
+      .order("created_at", { ascending: true });
 
     if (error) {
       console.error("Organizasyon kontrolünde hata:", error.message);
     }
 
-    if (data) {
-      setOrganizationId(data.organization_id);
+    const ids = (data ?? []).map((row) => row.organization_id).filter(Boolean);
+
+    if (ids.length > 0) {
+      // Öncelik: adresteki organizasyon → son kullanılan → ilk üyelik
+      const preferred = route.organizationId && ids.includes(route.organizationId) ? route.organizationId : null;
+      const last = readLastOrg();
+      const chosen = preferred ?? (last && ids.includes(last) ? last : ids[0]);
+      setOrganizationId(chosen);
+      writeLastOrg(chosen);
     } else {
       setOrganizationId(null);
+      writeLastOrg(null);
     }
     setOrgCheckLoading(false);
+  };
+
+  const handleOrganizationChange = (nextOrganizationId: string) => {
+    setOrganizationId(nextOrganizationId);
+    setValidProjectId(null);
+    writeLastOrg(nextOrganizationId);
+    writeLastProject(null);
+    navigate({ view: "projeler", organizationId: nextOrganizationId });
   };
 
   const sessionUserId = session?.user.id ?? null;
@@ -246,6 +291,8 @@ export default function Home() {
       setUserId(null);
       setShowOnboarding(false);
       setShowTour(false);
+      setFounderNumber(null);
+      setFounderOnly(false);
       setCurrentUserFullName(null);
       return;
     }
@@ -255,17 +302,28 @@ export default function Home() {
 
       const { data: profile, error } = await supabase
         .from("profiles")
-        .select("onboarding_completed, terms_accepted_at, terms_version")
+        .select("onboarding_completed, terms_accepted_at, terms_version, founder_number, founder_welcome_seen")
         .eq("id", sessionUserId)
         .maybeSingle();
 
       if (!error && profile) {
+        const number =
+          typeof profile.founder_number === "number" ? profile.founder_number : null;
+        setFounderNumber(number);
+
         if (!profile.onboarding_completed) {
           setLegalOnly(false);
+          setFounderOnly(false);
           setShowOnboarding(true);
         } else if (!profile.terms_accepted_at || profile.terms_version !== LEGAL.termsVersion) {
           // Eski kullanıcı veya metin güncellendi: Kullanım Şartları'nı yeniden onaylat
           setLegalOnly(true);
+          setFounderOnly(false);
+          setShowOnboarding(true);
+        } else if (number && !profile.founder_welcome_seen) {
+          // Mevcut kurucu üyeye ilk girişte bir kez tebrik mesajını göster
+          setLegalOnly(false);
+          setFounderOnly(true);
           setShowOnboarding(true);
         }
       }
@@ -361,7 +419,7 @@ export default function Home() {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [session, organizationId, projectId]);
+  }, [session, organizationId, projectId, plan]);
 
   // Durum -> adres: kullanıcıyı doğru hash'e yönlendir
   useEffect(() => {
@@ -412,7 +470,7 @@ export default function Home() {
 
     const last = readLastProject();
     navigate(
-      last ? { view: "pano", projectId: last } : { view: "projeler" },
+      last ? { view: "pano", projectId: last } : { view: "projeler", organizationId },
       { replace: true }
     );
   }, [authLoading, session, orgCheckLoading, organizationId, route.view, route.projectId, route.inviteToken]);
@@ -449,13 +507,14 @@ export default function Home() {
           if (cancelled) return;
           if (membership) {
             setOrganizationId(data.organization_id);
+            writeLastOrg(data.organization_id);
             setValidProjectId(target);
             writeLastProject(target);
             return;
           }
         }
         writeLastProject(null);
-        navigate({ view: "projeler" }, { replace: true });
+        navigate({ view: "projeler", organizationId }, { replace: true });
       });
 
     return () => {
@@ -471,6 +530,17 @@ export default function Home() {
     e.preventDefault();
     if (!newTitle.trim()) return;
 
+    if (organizationId && limits.maxTasks !== null) {
+      const activeTaskCount = await countActiveTasks(organizationId);
+      if (activeTaskCount !== null && activeTaskCount >= limits.maxTasks) {
+        closeCurrentOverlay();
+        setPlanNotice(
+          `${plan === "FREE" ? "Free" : plan} planında en fazla ${limits.maxTasks} aktif görev olabilir. Sınırsız görev için Pro plana yükselt.`
+        );
+        return;
+      }
+    }
+
     closeCurrentOverlay();
 
     const columnTasks = tasks.filter((t) => t.status === "Yapılacaklar");
@@ -478,7 +548,7 @@ export default function Home() {
       ? Math.max(...columnTasks.map((t) => t.position))
       : 0;
 
-    await supabase.from("tasks").insert([
+    const { error: insertError } = await supabase.from("tasks").insert([
       {
         title: newTitle,
         status: "Yapılacaklar",
@@ -491,6 +561,17 @@ export default function Home() {
         project_id: projectId,
       },
     ]);
+    if (insertError) {
+      if (insertError.message?.includes("plan_limit_reached")) {
+        setPlanNotice(
+          `${plan === "FREE" ? "Free" : plan} planında en fazla ${limits.maxTasks} aktif görev olabilir. Sınırsız görev için Pro plana yükselt.`
+        );
+      } else {
+        console.error("Görev eklenemedi:", insertError.message);
+        setActionNotice("Görev eklenemedi, tekrar dene.");
+      }
+      return;
+    }
     setNewTitle("");
     setNewDescription("");
     setNewDueDate("");
@@ -504,6 +585,23 @@ export default function Home() {
     const { error } = await supabase.from("tasks").delete().eq("id", id);
     if (error) fetchTasks();
   };
+
+  const handleArchiveTask = async (task: Task) => {
+    // Arşivlenen görev panodan kalkar; kayıt silinmez (status = "Arşiv").
+    setTasks((prevTasks) => prevTasks.filter((t) => t.id !== task.id));
+    setActionNotice(`"${task.title}" arşivlendi.`);
+    const { error } = await supabase
+      .from("tasks")
+      .update({ status: "Arşiv", position: 0 })
+      .eq("id", task.id);
+    if (error) fetchTasks();
+  };
+
+  useEffect(() => {
+    if (!actionNotice) return;
+    const timer = setTimeout(() => setActionNotice(null), 3200);
+    return () => clearTimeout(timer);
+  }, [actionNotice]);
 
   const handleUpdateDescription = async (id: string, description: string) => {
     setTasks((prevTasks) =>
@@ -520,7 +618,12 @@ export default function Home() {
 
   const handleUpdateMeta = async (
     id: string,
-    updates: { due_date?: string | null; assignee?: string | null; priority?: string }
+    updates: {
+      due_date?: string | null;
+      assignee?: string | null;
+      priority?: string;
+      status?: string;
+    }
   ) => {
     setTasks((prevTasks) =>
       prevTasks.map((t) => (t.id === id ? { ...t, ...updates } : t))
@@ -536,6 +639,7 @@ export default function Home() {
 
   const handleDragEnd = async (event: DragEndEvent) => {
     const { active, over } = event;
+    setDraggingId(null);
     if (!over) return;
 
     const activeId = String(active.id);
@@ -545,6 +649,16 @@ export default function Home() {
 
     const activeTask = tasks.find((t) => t.id === activeId);
     if (!activeTask) return;
+
+    // Sol/sağdaki arşiv ve çöp hedefleri
+    if (overId === ARCHIVE_ZONE_ID) {
+      await handleArchiveTask(activeTask);
+      return;
+    }
+    if (overId === TRASH_ZONE_ID) {
+      setPendingDeleteTask(activeTask);
+      return;
+    }
 
     const isOverColumn = COLUMNS.includes(overId);
     const targetStatus = isOverColumn
@@ -644,6 +758,8 @@ export default function Home() {
         session={session}
         organizationId={organizationId}
         onProjectSelected={handleProjectSelected}
+        onOrganizationChange={handleOrganizationChange}
+        preferredOrganizationId={route.organizationId}
       />
     );
   }
@@ -654,13 +770,25 @@ export default function Home() {
   }
 
   return (
-    <DndContext sensors={sensors} collisionDetection={closestCorners} onDragEnd={handleDragEnd}>
+    <DndContext
+      sensors={sensors}
+      collisionDetection={closestCorners}
+      onDragStart={(event) => setDraggingId(String(event.active.id))}
+      onDragCancel={() => setDraggingId(null)}
+      onDragEnd={handleDragEnd}
+    >
       {showOnboarding && userId && (
         <WelcomeOnboarding
           userId={userId}
           legalOnly={legalOnly}
+          founderNumber={founderNumber}
+          founderOnly={founderOnly}
           onComplete={() => {
             setShowOnboarding(false);
+            if (founderOnly) {
+              setFounderOnly(false);
+              return;
+            }
             if (!legalOnly) setShowTour(true);
           }}
         />
@@ -670,27 +798,34 @@ export default function Home() {
 
       {!showOnboarding && !showTour && userId && <SecurityNoticeModal userId={userId} />}
 
-      <div className="min-h-screen bg-[#fafafa] font-sans">
-        <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200">
+      <div className="min-h-screen bg-canvas font-sans">
+        <a
+          href="#icerik"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-ink focus:shadow-lg focus:outline focus:outline-2 focus:outline-brand"
+        >
+          İçeriğe geç
+        </a>
+        <header className="sticky top-0 z-30 bg-surface/90 backdrop-blur-md border-b border-line">
           <div className="max-w-[1400px] mx-auto px-4 md:px-8 h-16 md:h-[72px] flex items-center justify-between gap-4">
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <h1 className="text-lg md:text-xl font-black text-slate-900 tracking-tight">
+                <h1 className="text-lg md:text-xl font-black text-ink tracking-tight">
                   Nebula
                 </h1>
-                <span className="text-[10px] bg-indigo-100 text-indigo-700 font-bold px-2 py-0.5 rounded-full uppercase tracking-wide">
+                <span className="text-[10px] bg-brand-soft text-brand font-bold px-2 py-0.5 rounded-full uppercase tracking-wide">
                   Canlı
                 </span>
+                <PlanBadge plan={plan} />
               </div>
-              <p className="hidden sm:block text-xs text-slate-500 font-medium mt-0.5 truncate">
+              <p className="hidden sm:block text-xs text-ink-muted font-medium mt-0.5 truncate">
                 Görevlerinizi tek yerde yönetin.
               </p>
             </div>
 
             <div className="flex items-center gap-1 md:gap-2 shrink-0">
               <button
-                onClick={() => navigate({ view: "projeler" })}
-                className="hidden sm:inline-flex text-xs text-slate-500 hover:text-indigo-600 font-semibold px-3 py-2 rounded-lg hover:bg-indigo-50 transition-all"
+                onClick={() => navigate({ view: "projeler", organizationId })}
+                className="hidden sm:inline-flex text-xs text-ink-muted hover:text-brand font-semibold px-3 py-2 rounded-lg hover:bg-brand-soft transition-all"
                 title="Proje Değiştir"
               >
                 Projeler
@@ -698,11 +833,13 @@ export default function Home() {
               <button
                 onClick={() => openOverlay("uyeler")}
                 data-tour="members"
-                className="hidden sm:inline-flex text-xs text-slate-500 hover:text-indigo-600 font-semibold px-3 py-2 rounded-lg hover:bg-indigo-50 transition-all"
+                className="hidden sm:inline-flex text-xs text-ink-muted hover:text-brand font-semibold px-3 py-2 rounded-lg hover:bg-brand-soft transition-all"
                 title="Üye Ekle"
               >
                 Üyeler
               </button>
+
+              <ThemeToggle />
 
               <ProfileDropdown
                 fullName={currentUserFullName}
@@ -714,10 +851,11 @@ export default function Home() {
                 type="button"
                 onClick={() => openOverlay("yeni-gorev")}
                 data-tour="add-task"
-                className="bg-slate-900 hover:bg-slate-800 text-white w-9 h-9 md:w-10 md:h-10 rounded-full flex items-center justify-center shadow-sm transition-all ml-1"
+                className="bg-strong hover:bg-strong-hover text-on-strong w-9 h-9 md:w-10 md:h-10 rounded-full flex items-center justify-center shadow-sm transition-all ml-1"
                 title="Yeni Görev"
+                aria-label="Yeni görev oluştur"
               >
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-5 h-5">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-5 h-5" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
                 </svg>
               </button>
@@ -727,23 +865,28 @@ export default function Home() {
           {/* Mobilde Projeler / Üyeler erişimi */}
           <div className="sm:hidden flex items-center gap-2 px-4 pb-3">
             <button
-              onClick={() => navigate({ view: "projeler" })}
-              className="text-xs text-slate-500 hover:text-indigo-600 font-semibold px-3 py-1.5 rounded-lg hover:bg-indigo-50 transition-all border border-slate-200"
+              onClick={() => navigate({ view: "projeler", organizationId })}
+              className="text-xs text-ink-muted hover:text-brand font-semibold px-3 py-1.5 rounded-lg hover:bg-brand-soft transition-all border border-line"
             >
               Projeler
             </button>
             <button
               onClick={() => openOverlay("uyeler")}
               data-tour="members"
-              className="text-xs text-slate-500 hover:text-indigo-600 font-semibold px-3 py-1.5 rounded-lg hover:bg-indigo-50 transition-all border border-slate-200"
+              className="text-xs text-ink-muted hover:text-brand font-semibold px-3 py-1.5 rounded-lg hover:bg-brand-soft transition-all border border-line"
             >
               Üyeler
             </button>
           </div>
         </header>
 
-        <main className="max-w-[1400px] mx-auto p-4 md:p-8">
-          <div data-tour="kanban" className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <main id="icerik" className="max-w-[1400px] mx-auto p-4 md:p-8">
+          {planNotice && (
+            <div className="mb-4">
+              <PlanLimitNotice title="Görev limiti doldu" description={planNotice} />
+            </div>
+          )}
+          <div data-tour="kanban" role="group" aria-label="Görev panosu" className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {COLUMNS.map((colTitle) => (
               <Column
                 key={colTitle}
@@ -756,7 +899,7 @@ export default function Home() {
           </div>
 
           <div className="mt-8">
-            <ActivityFeed events={projectActivity} />
+            <ActivityFeed events={projectActivity} rangeDays={limits.historyDays} />
           </div>
 
           {process.env.NODE_ENV === "development" && (
@@ -766,7 +909,7 @@ export default function Home() {
                 setShowOnboarding(true);
                 setShowTour(false);
               }}
-              className="fixed bottom-4 right-4 z-50 bg-indigo-600/80 hover:bg-indigo-500 text-white text-[11px] font-mono px-3 py-1.5 rounded-lg backdrop-blur-md border border-indigo-400/30"
+              className="fixed bottom-4 right-4 z-50 bg-indigo-600/80 hover:bg-indigo-600 text-white text-[11px] font-mono px-3 py-1.5 rounded-lg backdrop-blur-md border border-brand-line/30"
             >
               🧪 Test Onboarding
             </button>
@@ -810,6 +953,36 @@ export default function Home() {
             currentUserEmail={session.user.email ?? null}
           />
         </main>
+
+        {draggingId && <TaskActionZones />}
+
+        {actionNotice && (
+          <div
+            role="status"
+            className="fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-xl border border-line bg-surface px-4 py-2.5 text-sm font-medium text-ink shadow-lg"
+          >
+            {actionNotice}
+          </div>
+        )}
+
+        <ConfirmDialog
+          open={Boolean(pendingDeleteTask)}
+          title="Görevi sil"
+          description={
+            pendingDeleteTask
+              ? `"${pendingDeleteTask.title}" görevi kalıcı olarak silinecek. Bu işlem geri alınamaz.`
+              : undefined
+          }
+          confirmLabel="Sil"
+          busy={false}
+          onCancel={() => setPendingDeleteTask(null)}
+          onConfirm={async () => {
+            if (!pendingDeleteTask) return;
+            const id = pendingDeleteTask.id;
+            setPendingDeleteTask(null);
+            await handleDeleteTask(id);
+          }}
+        />
 
       </div>
     </DndContext>

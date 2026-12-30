@@ -118,7 +118,7 @@ export function SecurityNoticeModal({ userId }: { userId: string }) {
                   <div className="flex flex-col items-center">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 mt-1.5 shrink-0" />
                     {i < notice.zaman_cizelgesi.length - 1 && (
-                      <span className="w-px flex-1 bg-white/10 my-0.5" />
+                      <span className="w-px flex-1 bg-surface/10 my-0.5" />
                     )}
                   </div>
                   <div className="pb-3">

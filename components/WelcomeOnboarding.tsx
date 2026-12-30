@@ -3,12 +3,18 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { LEGAL } from "@/lib/legal";
+import { FOUNDER_PRO_DURATION_LABEL } from "@/lib/founder";
+import { FounderBadges } from "./FounderBadge";
 
 interface OnboardingProps {
   userId: string;
   onComplete: () => void;
   /** Eski kullanıcılar için: sadece Kullanım Şartları onayı sorulur */
   legalOnly?: boolean;
+  /** Kurucu üye sırası (1-50); doluysa tebrik mesajı gösterilir */
+  founderNumber?: number | null;
+  /** Yalnızca kurucu tebrik mesajını gösterip kapat */
+  founderOnly?: boolean;
 }
 
 const OCCUPATIONS = [
@@ -95,8 +101,14 @@ const primaryBtn =
 const backBtn =
   "px-4 py-2.5 bg-zinc-900 hover:bg-zinc-800 text-zinc-400 text-xs font-medium rounded-xl border border-zinc-800";
 
-export function WelcomeOnboarding({ userId, onComplete, legalOnly = false }: OnboardingProps) {
-  const TOTAL = legalOnly ? 1 : 4;
+export function WelcomeOnboarding({
+  userId,
+  onComplete,
+  legalOnly = false,
+  founderNumber = null,
+  founderOnly = false,
+}: OnboardingProps) {
+  const TOTAL = legalOnly || founderOnly ? 1 : 4;
   const storageKey = draftKey(userId, legalOnly);
 
   // Bileşen yalnızca oturum açıldıktan sonra istemcide render edilir; taslak ilk render'da okunur
@@ -160,6 +172,7 @@ export function WelcomeOnboarding({ userId, onComplete, legalOnly = false }: Onb
       terms_version: LEGAL.termsVersion,
       marketing_consent: data.marketingConsent,
       marketing_consent_at: data.marketingConsent ? now : null,
+      founder_welcome_seen: true,
     };
 
     const payload = legalOnly
@@ -185,12 +198,79 @@ export function WelcomeOnboarding({ userId, onComplete, legalOnly = false }: Onb
     onComplete();
   };
 
+  const handleFounderDismiss = async () => {
+    setLoading(true);
+    setError("");
+    const { error: updateError } = await supabase
+      .from("profiles")
+      .update({ founder_welcome_seen: true })
+      .eq("id", userId);
+    setLoading(false);
+    if (updateError) {
+      setError("Kaydedilemedi, tekrar dene.");
+      return;
+    }
+    clearDraft(storageKey);
+    onComplete();
+  };
+
   const stepTitle: Record<number, { title: string; desc: string }> = {
     1: { title: "Ne iş yapıyorsun?", desc: "Nebula'yı sana göre şekillendirmemize yardımcı olur." },
     2: { title: "Ekibin ne üzerine çalışıyor?", desc: "Birden fazla seçebilirsin." },
     3: { title: "Nebula'yı nereden duydun?", desc: "Bize ulaşma kanalını bilmek gelişmemize yardımcı olur." },
     4: { title: "Son adım", desc: "Devam etmeden önce şartları onayla." },
   };
+
+  if (founderOnly && founderNumber) {
+    return (
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-300">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="founder-welcome-title"
+          className="w-full max-w-lg max-h-[92vh] overflow-y-auto bg-zinc-950/95 border border-amber-500/30 rounded-2xl p-8 shadow-2xl shadow-amber-950/30"
+        >
+          <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl border border-amber-400/40 bg-amber-400/10 text-2xl text-amber-300" aria-hidden="true">
+            ★
+          </div>
+          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-amber-300 mb-2">
+            Kurucu Üye
+          </p>
+          <h2 id="founder-welcome-title" className="text-2xl font-black text-zinc-100 mb-3">
+            Hoş geldin, Kurucu Üye!
+          </h2>
+          <p className="text-sm leading-relaxed text-zinc-300 mb-5">
+            Tebrikler!{" "}
+            <strong className="text-zinc-100">#{founderNumber} numaralı Kurucu Üye</strong> olarak{" "}
+            <strong className="text-amber-300">{FOUNDER_PRO_DURATION_LABEL} Pro üyelik</strong>{" "}
+            kazandın. Kurucu rozetlerin ömür boyu profilinde kalacak.
+          </p>
+          <div className="mb-6">
+            <FounderBadges number={founderNumber} />
+          </div>
+
+          {error && (
+            <div role="alert" className="text-xs text-red-400 bg-red-500/10 border border-red-500/20 px-3.5 py-2.5 rounded-xl font-medium mb-4">
+              {error}
+            </div>
+          )}
+
+          <button
+            type="button"
+            onClick={handleFounderDismiss}
+            disabled={loading}
+            className={`w-full ${primaryBtn}`}
+          >
+            {loading ? (
+              <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+            ) : (
+              "Harika, devam et"
+            )}
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-300">
@@ -217,6 +297,21 @@ export function WelcomeOnboarding({ userId, onComplete, legalOnly = false }: Onb
         <p className="text-xs text-zinc-400 mb-6">
           {legalOnly ? "Devam etmek için şartları onaylaman gerekiyor." : stepTitle[step].desc}
         </p>
+
+        {founderNumber && (
+          <div
+            role="status"
+            className="mb-6 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3.5"
+          >
+            <p className="text-sm font-semibold text-amber-200">
+              Tebrikler! #{founderNumber} numaralı Kurucu Üye olarak {FOUNDER_PRO_DURATION_LABEL} Pro
+              üyelik kazandın.
+            </p>
+            <div className="mt-2.5">
+              <FounderBadges number={founderNumber} compact />
+            </div>
+          </div>
+        )}
 
         {step === 1 && (
           <div>
