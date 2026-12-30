@@ -1,11 +1,15 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { AppHeader } from "@/components/AppHeader";
 import { SettingsSkeleton } from "@/components/ui/Skeleton";
 import { ThemeSettings } from "@/components/ThemeSettings";
+import { PlanBadge, UsageMeter } from "@/components/PlanUI";
+import { getPlanName } from "@/lib/pricing";
+import { useOrgUsage, useOrganizationSubscription } from "@/lib/subscription";
 import { readLastOrg } from "@/lib/hash-route";
 
 interface Organization {
@@ -43,6 +47,8 @@ export default function SettingsPage() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [members, setMembers] = useState<TeamMember[]>([]);
   const [activeOrganizationId, setActiveOrganizationId] = useState<string | null>(null);
+  const { subscription, plan, limits } = useOrganizationSubscription(activeOrganizationId);
+  const { usage, loading: usageLoading } = useOrgUsage(activeOrganizationId, Boolean(activeOrganizationId));
 
   const loadMembers = useCallback(async (organizationId: string) => {
     const { data, error } = await supabase.rpc("get_org_members", { org_id: organizationId });
@@ -244,6 +250,59 @@ export default function SettingsPage() {
                     <p className="mt-2 text-base font-semibold text-success">Aktif</p>
                   </div>
                 </div>
+              </section>
+
+              <section aria-labelledby="subscription-title" className="rounded-2xl border border-line bg-surface p-5 shadow-sm">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-ink-subtle">Abonelik</p>
+                    <h2 id="subscription-title" className="mt-2 text-xl font-semibold text-ink">
+                      {getPlanName(plan)} planı
+                    </h2>
+                  </div>
+                  <PlanBadge plan={plan} />
+                </div>
+
+                {plan !== "FREE" && subscription && (
+                  <p className="mt-2 text-xs text-ink-subtle">
+                    {subscription.status === "trialing" && subscription.trial_ends_at
+                      ? `Deneme süresi: ${new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long" }).format(new Date(subscription.trial_ends_at))} tarihine kadar`
+                      : subscription.current_period_end
+                        ? `${subscription.billing_cycle === "yearly" ? "Yıllık" : "Aylık"} • Yenilenme: ${new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long", year: "numeric" }).format(new Date(subscription.current_period_end))}`
+                        : "Abonelik aktif"}
+                  </p>
+                )}
+                {subscription && subscription.status !== "active" && subscription.status !== "trialing" && (
+                  <p className="mt-2 text-xs font-semibold text-warn" role="status">
+                    Abonelik durumu: {subscription.status}. Free limitleri uygulanıyor.
+                  </p>
+                )}
+
+                {usageLoading ? (
+                  <p className="mt-4 text-xs text-ink-subtle" role="status">Kullanım yükleniyor...</p>
+                ) : (
+                  <div className="mt-5 space-y-3.5">
+                    <UsageMeter label="Projeler" used={usage.projects} limit={limits.maxProjects} />
+                    <UsageMeter label="Üyeler" used={usage.members} limit={limits.maxMembers} />
+                    <UsageMeter label="Aktif görevler" used={usage.tasks} limit={limits.maxTasks} />
+                  </div>
+                )}
+
+                <p className="mt-4 text-xs leading-relaxed text-ink-subtle">
+                  {plan === "FREE"
+                    ? `Free plan: ${limits.maxProjects} proje, ${limits.maxMembers} üye, ${limits.maxTasks} aktif görev ve son ${limits.historyDays} günlük aktivite geçmişi.`
+                    : plan === "PRO"
+                      ? `Pro plan: ${limits.maxProjects} proje, ${limits.maxMembers} üye, sınırsız görev ve ${limits.historyDays} günlük aktivite geçmişi.`
+                      : "Business plan: sınırsız proje, sınırsız üye, sınırsız görev ve sınırsız aktivite geçmişi."}
+                </p>
+
+                <Link
+                  href={plan === "FREE" ? "/pricing" : "/plan"}
+                  className="mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-strong px-4 py-2.5 text-sm font-semibold text-on-strong transition hover:bg-strong-hover"
+                >
+                  {plan === "FREE" ? "Planları gör / yükselt" : "Planı yönet"}
+                  <span aria-hidden="true">→</span>
+                </Link>
               </section>
 
               <section className="rounded-2xl border border-line bg-surface p-5 shadow-sm">

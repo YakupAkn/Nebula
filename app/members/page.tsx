@@ -6,6 +6,9 @@ import { supabase } from "@/lib/supabase";
 import { AppHeader } from "@/components/AppHeader";
 import { MembersSkeleton } from "@/components/ui/Skeleton";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { PlanBadge, PlanLimitNotice } from "@/components/PlanUI";
+import { formatPlanLimit, hasReachedLimit } from "@/lib/pricing";
+import { useOrganizationSubscription } from "@/lib/subscription";
 
 const ROLE_LABEL: Record<string, string> = { owner: "Sahip", admin: "Yönetici", member: "Üye", viewer: "İzleyici" };
 
@@ -28,10 +31,13 @@ export default function MembersPage() {
   const [newEmail, setNewEmail] = useState("");
   const [newRole, setNewRole] = useState("member");
   const [sessionUserId, setSessionUserId] = useState<string | null>(null);
-  const [status, setStatus] = useState<{ type: "idle" | "success" | "error" | "not_found"; text: string }>({
+  const [status, setStatus] = useState<{ type: "idle" | "success" | "error" | "not_found" | "limit"; text: string }>({
     type: "idle",
     text: "",
   });
+  const { plan, limits, loading: planLoading } = useOrganizationSubscription(organizationId);
+  const memberLimitReached =
+    !loading && !planLoading && hasReachedLimit(members.length, limits.maxMembers);
 
   const fetchMembers = async (orgId: string) => {
     const { data, error } = await supabase.rpc("get_org_members", { org_id: orgId });
@@ -114,6 +120,10 @@ export default function MembersPage() {
       setStatus({ type: "error", text: "Lütfen geçerli bir e-posta adresi girin." });
       return;
     }
+    if (memberLimitReached) {
+      setStatus({ type: "limit", text: `Üye limiti doldu (${formatPlanLimit(limits.maxMembers)} üye). Daha fazla üye için planı yükseltin.` });
+      return;
+    }
 
     const { data, error: rpcError } = await supabase.rpc("add_org_member_by_email", {
       org_id: organizationId,
@@ -138,6 +148,10 @@ export default function MembersPage() {
     }
     if (addResult === "forbidden") {
       setStatus({ type: "error", text: "Üye eklemek için organizasyon sahibi olmalısınız." });
+      return;
+    }
+    if (addResult === "limit_reached") {
+      setStatus({ type: "limit", text: `Üye limiti doldu (${formatPlanLimit(limits.maxMembers)} üye). Daha fazla üye için planı yükseltin.` });
       return;
     }
     if (addResult !== "added") {
@@ -213,18 +227,34 @@ export default function MembersPage() {
       <AppHeader />
 
       <main id="icerik" className="max-w-6xl mx-auto px-4 sm:px-6 py-10">
-        <div className="mb-8">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand">Takım</p>
-          <h1 className="text-2xl font-bold text-ink mt-2">Üyeler</h1>
-          <p className="text-sm text-ink-subtle mt-1">Organizasyon üyelerini görüntüleyin ve yeni ekip arkadaşları ekleyin.</p>
+        <div className="mb-8 flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand">Takım</p>
+            <h1 className="text-2xl font-bold text-ink mt-2">Üyeler</h1>
+            <p className="text-sm text-ink-subtle mt-1">Organizasyon üyelerini görüntüleyin ve yeni ekip arkadaşları ekleyin.</p>
+          </div>
+          <div className="flex items-center gap-2">
+            <PlanBadge plan={plan} />
+            <span className="text-xs font-medium text-ink-subtle">
+              {members.length} / {formatPlanLimit(limits.maxMembers)} üye
+            </span>
+          </div>
         </div>
+
+        {memberLimitReached && (
+          <PlanLimitNotice
+            className="mb-6"
+            title="Üye limiti doldu"
+            description={`${plan} planında en fazla ${formatPlanLimit(limits.maxMembers)} üye olabilir. Daha büyük ekip için Pro veya Business'a yükseltin.`}
+          />
+        )}
 
         {status.type !== "idle" && (
           <div
             className={`mb-6 rounded-xl border px-4 py-3 text-sm font-medium ${
               status.type === "success"
                 ? "border-success-line bg-success-soft text-success"
-                : status.type === "not_found"
+                : status.type === "not_found" || status.type === "limit"
                   ? "border-warn-line bg-warn-soft text-warn"
                   : "border-danger-line bg-danger-soft text-danger"
             }`}
@@ -278,7 +308,8 @@ export default function MembersPage() {
 
                 <button
                   type="submit"
-                  className="w-full rounded-xl bg-strong px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-strong-hover"
+                  disabled={memberLimitReached}
+                  className="w-full rounded-xl bg-strong px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-strong-hover disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Üye Ekle
                 </button>

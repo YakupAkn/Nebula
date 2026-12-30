@@ -6,11 +6,14 @@ import { supabase } from "@/lib/supabase";
 import { AppHeader, DashboardLink } from "@/components/AppHeader";
 import { ProfileSkeleton } from "@/components/ui/Skeleton";
 import { ActivityFeed, ContributionGraph, type ActivityEvent } from "@/components/ActivityHistory";
+import { FounderBadges, FounderPerkNote } from "@/components/FounderBadge";
 
 interface UserProfile {
   id: string;
   full_name: string | null;
   avatar_url: string | null;
+  founder_number: number | null;
+  founder_since: string | null;
 }
 
 export default function ProfilePage() {
@@ -24,6 +27,8 @@ export default function ProfilePage() {
   const [email, setEmail] = useState("");
   const [fullName, setFullName] = useState("");
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const [founderNumber, setFounderNumber] = useState<number | null>(null);
+  const [founderSince, setFounderSince] = useState<string | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
   const [createdAt, setCreatedAt] = useState<string | null>(null);
   const [lastSignIn, setLastSignIn] = useState<string | null>(null);
@@ -49,7 +54,7 @@ export default function ProfilePage() {
 
         const { data: profile, error: profileError } = await supabase
           .from("profiles")
-          .select("id, full_name, avatar_url")
+          .select("id, full_name, avatar_url, founder_number, founder_since")
           .eq("id", user.id)
           .maybeSingle();
 
@@ -61,6 +66,10 @@ export default function ProfilePage() {
           const typedProfile = profile as UserProfile;
           setFullName(typedProfile.full_name ?? "");
           setAvatarUrl(typedProfile.avatar_url ?? null);
+          setFounderNumber(
+            typeof typedProfile.founder_number === "number" ? typedProfile.founder_number : null
+          );
+          setFounderSince(typedProfile.founder_since ?? null);
         }
 
         const { data: activities, error: activityError } = await supabase
@@ -290,12 +299,26 @@ export default function ProfilePage() {
                   {getInitials(fullName, email)}
                 </div>
               )}
-              <div>
-                <h3 className="text-lg font-semibold text-ink">{fullName || "Kullanıcı"}</h3>
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h3 className="text-lg font-semibold text-ink">{fullName || "Kullanıcı"}</h3>
+                  <FounderBadges number={founderNumber} compact />
+                </div>
                 <p className="text-sm text-ink-subtle">{email || "E-posta bilinmiyor"}</p>
                 <p className="text-xs text-ink-subtle mt-0.5">Üye: {formatDate(createdAt)}</p>
               </div>
             </div>
+
+            {founderNumber && (
+              <div className="rounded-xl border border-amber-300/70 bg-amber-50/70 px-4 py-3 dark:border-amber-500/30 dark:bg-amber-500/10">
+                <FounderPerkNote number={founderNumber} />
+                {founderSince && (
+                  <p className="mt-1 text-[11px] text-ink-subtle">
+                    Kurucu üyelik başlangıcı: {formatDate(founderSince)}
+                  </p>
+                )}
+              </div>
+            )}
 
             {/* Quick Stats */}
             <div className="grid grid-cols-2 gap-3">

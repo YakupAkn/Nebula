@@ -3,6 +3,9 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import type { Session } from "@supabase/supabase-js";
 import { SetupTopBar } from "@/components/SetupTopBar";
+import { PlanBadge, PlanLimitNotice } from "@/components/PlanUI";
+import { formatPlanLimit, hasReachedLimit } from "@/lib/pricing";
+import { useOrganizationSubscription } from "@/lib/subscription";
 
 interface Project {
   id: string;
@@ -66,6 +69,9 @@ export function ProjectSetup({
   const [divisionName, setDivisionName] = useState("");
   const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
   const [statusText, setStatusText] = useState("");
+  const { plan, limits, loading: planLoading } = useOrganizationSubscription(organizationId);
+  const projectLimitReached =
+    !loading && !loadError && !planLoading && hasReachedLimit(projects.length, limits.maxProjects);
 
   const fetchOrganizations = useCallback(async () => {
     const { data: memberships } = await supabase
@@ -194,6 +200,11 @@ export function ProjectSetup({
   const handleCreateProject = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!projectName.trim()) return;
+    if (projectLimitReached) {
+      setStatus("error");
+      setStatusText(`Proje limiti doldu (${formatPlanLimit(limits.maxProjects)}). Daha fazla proje için planı yükselt.`);
+      return;
+    }
 
     setStatus("loading");
     setStatusText("");
@@ -336,10 +347,24 @@ export function ProjectSetup({
           )}
         </div>
 
-        {orgName && organizations.length <= 1 && (
-          <span className="mb-4 inline-block rounded-full border border-line bg-surface px-3 py-1 text-xs font-semibold text-ink-muted">
-            {orgName}
+        <div className="mb-4 flex flex-wrap items-center gap-2">
+          {orgName && organizations.length <= 1 && (
+            <span className="inline-block rounded-full border border-line bg-surface px-3 py-1 text-xs font-semibold text-ink-muted">
+              {orgName}
+            </span>
+          )}
+          <PlanBadge plan={plan} />
+          <span className="text-xs font-medium text-ink-subtle">
+            {projects.length} / {formatPlanLimit(limits.maxProjects)} proje
           </span>
+        </div>
+
+        {projectLimitReached && (
+          <PlanLimitNotice
+            className="mb-4"
+            title="Proje limiti doldu"
+            description={`${plan} planında en fazla ${formatPlanLimit(limits.maxProjects)} proje olabilir. Daha fazla proje için Pro veya Business'a yükselt.`}
+          />
         )}
 
         <div className="rounded-2xl border border-line bg-surface p-5 shadow-sm sm:p-6">
@@ -405,7 +430,13 @@ export function ProjectSetup({
               )}
 
               <div className="flex flex-col gap-2 pt-2 sm:flex-row">
-                <button type="button" onClick={() => setMode("create-project")} className={PRIMARY}>
+                <button
+                  type="button"
+                  onClick={() => setMode("create-project")}
+                  disabled={projectLimitReached}
+                  title={projectLimitReached ? "Proje limiti doldu. Planı yükselt." : undefined}
+                  className={PRIMARY}
+                >
                   Yeni Proje Oluştur
                 </button>
                 {divisionsSupported && (

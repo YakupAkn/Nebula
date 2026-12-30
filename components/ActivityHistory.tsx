@@ -84,7 +84,16 @@ export function ContributionGraph({ events }: { events: ActivityEvent[] }) {
   );
 }
 
-export function ActivityFeed({ events, personal = false }: { events: ActivityEvent[]; personal?: boolean }) {
+export function ActivityFeed({
+  events,
+  personal = false,
+  rangeDays = null,
+}: {
+  events: ActivityEvent[];
+  personal?: boolean;
+  /** Plan bazlı geçmiş penceresi; null = sınırsız. */
+  rangeDays?: number | null;
+}) {
   return (
     <section aria-labelledby="activity-feed-title" className="rounded-2xl border border-line bg-surface p-5 shadow-sm">
       <div className="flex items-center justify-between gap-3">
@@ -96,7 +105,10 @@ export function ActivityFeed({ events, personal = false }: { events: ActivityEve
             {personal ? "Son yaptığınız görev hareketleri." : "Bu projedeki ekip hareketleri."}
           </p>
         </div>
-        <span className="rounded-full bg-surface-3 px-2.5 py-1 text-xs font-medium text-ink-muted">Son {events.length}</span>
+        <span className="rounded-full bg-surface-3 px-2.5 py-1 text-xs font-medium text-ink-muted">
+          Son {events.length}
+          {rangeDays !== null ? ` • ${rangeDays} gün` : ""}
+        </span>
       </div>
 
       {events.length === 0 ? (

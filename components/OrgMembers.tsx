@@ -4,6 +4,9 @@ import { supabase } from "@/lib/supabase";
 import { buildInviteUrl } from "@/lib/hash-route";
 import { Modal } from "@/components/ui/Modal";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { PlanBadge, PlanLimitNotice } from "@/components/PlanUI";
+import { formatPlanLimit, hasReachedLimit } from "@/lib/pricing";
+import { useOrganizationSubscription } from "@/lib/subscription";
 
 interface OrgMembersProps {
   organizationId: string;
@@ -29,7 +32,7 @@ const LABEL = "block text-xs font-bold text-ink-muted uppercase tracking-wider m
 
 export function OrgMembers({ organizationId, projectId, onClose }: OrgMembersProps) {
   const [email, setEmail] = useState("");
-  const [status, setStatus] = useState<"idle" | "loading" | "success" | "not_found" | "already" | "forbidden" | "error">("idle");
+  const [status, setStatus] = useState<"idle" | "loading" | "success" | "not_found" | "already" | "forbidden" | "limit" | "error">("idle");
   const [inviteToken, setInviteToken] = useState<string | null>(null);
   const [linkLoading, setLinkLoading] = useState(Boolean(projectId));
   const [linkBusy, setLinkBusy] = useState(false);
@@ -42,6 +45,9 @@ export function OrgMembers({ organizationId, projectId, onClose }: OrgMembersPro
   const [removeTarget, setRemoveTarget] = useState<OrgMemberRow | null>(null);
   const [removeBusy, setRemoveBusy] = useState(false);
   const [removeError, setRemoveError] = useState<string | null>(null);
+  const { plan, limits, loading: planLoading } = useOrganizationSubscription(organizationId);
+  const memberLimitReached =
+    !membersLoading && !membersError && !planLoading && hasReachedLimit(members.length, limits.maxMembers);
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => setCurrentUserId(data.user?.id ?? null));
@@ -86,7 +92,7 @@ export function OrgMembers({ organizationId, projectId, onClose }: OrgMembersPro
   }, [projectId]);
 
   const createInviteLink = async () => {
-    if (!projectId) return;
+    if (!projectId || memberLimitReached) return;
     setLinkBusy(true);
     setLinkError(false);
     setCopied(false);
@@ -130,7 +136,7 @@ export function OrgMembers({ organizationId, projectId, onClose }: OrgMembersPro
 
   const handleAddMember = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email.trim()) return;
+    if (!email.trim() || memberLimitReached) return;
 
     setStatus("loading");
 
@@ -156,6 +162,10 @@ export function OrgMembers({ organizationId, projectId, onClose }: OrgMembersPro
     }
     if (result === "forbidden") {
       setStatus("forbidden");
+      return;
+    }
+    if (result === "limit_reached") {
+      setStatus("limit");
       return;
     }
     if (result !== "added") {
@@ -204,6 +214,8 @@ export function OrgMembers({ organizationId, projectId, onClose }: OrgMembersPro
         ? { tone: "warn", text: "Bu kişi zaten organizasyonun üyesi." }
         : status === "forbidden"
           ? { tone: "danger", text: "E-posta ile üye eklemek için organizasyon sahibi olmalısın. Aşağıdaki davet linkini kullanabilirsin." }
+          : status === "limit"
+            ? { tone: "warn", text: `Üye limiti doldu (${formatPlanLimit(limits.maxMembers)} üye). Daha fazla üye için planı yükselt.` }
           : status === "error"
             ? { tone: "danger", text: "Ekleme başarısız oldu, tekrar dene." }
             : status === "success"
@@ -293,6 +305,20 @@ export function OrgMembers({ organizationId, projectId, onClose }: OrgMembersPro
           )}
         </section>
 
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <PlanBadge plan={plan} />
+          <span className="text-[11px] font-medium text-ink-subtle">
+            {members.length} / {formatPlanLimit(limits.maxMembers)} üye
+          </span>
+        </div>
+        {memberLimitReached && (
+          <PlanLimitNotice
+            className="mb-4"
+            title="Üye limiti doldu"
+            description={`${plan} planında en fazla ${formatPlanLimit(limits.maxMembers)} üye olabilir. Daha büyük ekip için Pro veya Business'a yükselt.`}
+          />
+        )}
+
         <form onSubmit={handleAddMember} className="space-y-3" aria-describedby="add-member-hint">
           <div>
             <label htmlFor="org-member-email" className={LABEL}>
@@ -320,7 +346,7 @@ export function OrgMembers({ organizationId, projectId, onClose }: OrgMembersPro
 
           <button
             type="submit"
-            disabled={status === "loading"}
+            disabled={status === "loading" || memberLimitReached}
             className="w-full bg-strong hover:bg-strong-hover disabled:opacity-50 text-on-strong text-sm font-semibold px-4 py-2.5 rounded-lg transition-all"
           >
             {status === "loading" ? "Ekleniyor..." : "Ekle"}
@@ -357,7 +383,7 @@ export function OrgMembers({ organizationId, projectId, onClose }: OrgMembersPro
                   <button
                     type="button"
                     onClick={createInviteLink}
-                    disabled={linkBusy}
+                    disabled={linkBusy || memberLimitReached}
                     className="text-[11px] font-semibold text-ink-muted hover:text-danger disabled:opacity-50"
                   >
                     {linkBusy ? "Yenileniyor..." : "Yenile (eskisini iptal et)"}
@@ -372,7 +398,7 @@ export function OrgMembers({ organizationId, projectId, onClose }: OrgMembersPro
                 <button
                   type="button"
                   onClick={createInviteLink}
-                  disabled={linkBusy}
+                  disabled={linkBusy || memberLimitReached}
                   className="w-full bg-surface-2 hover:bg-surface-3 disabled:opacity-50 text-ink text-sm font-semibold px-4 py-2.5 rounded-lg transition-all border border-line"
                 >
                   {linkBusy ? "Oluşturuluyor..." : "Davet Linki Oluştur"}

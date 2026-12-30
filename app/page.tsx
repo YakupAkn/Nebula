@@ -20,6 +20,8 @@ import { AppTour } from "../components/AppTour";
 import { SecurityNoticeModal } from "../components/SecurityNoticeModal";
 import { ActivityFeed, type ActivityEvent } from "../components/ActivityHistory";
 import { ThemeToggle } from "../components/ThemeToggle";
+import { PlanBadge, PlanLimitNotice } from "../components/PlanUI";
+import { countActiveTasks, useOrganizationSubscription } from "@/lib/subscription";
 import { LEGAL } from "@/lib/legal";
 import { DashboardSkeleton } from "@/components/ui/Skeleton";
 import { supabase } from "@/lib/supabase";
@@ -92,11 +94,19 @@ export default function Home() {
   const [currentUserFullName, setCurrentUserFullName] = useState<string | null>(null);
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [legalOnly, setLegalOnly] = useState(false);
+  const [founderNumber, setFounderNumber] = useState<number | null>(null);
+  const [founderOnly, setFounderOnly] = useState(false);
   const [showTour, setShowTour] = useState(false);
   const [userId, setUserId] = useState<string | null>(null);
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [pendingDeleteTask, setPendingDeleteTask] = useState<Task | null>(null);
   const [actionNotice, setActionNotice] = useState<string | null>(null);
+  const [planNotice, setPlanNotice] = useState<string | null>(null);
+  const { plan, limits } = useOrganizationSubscription(organizationId);
+
+  useEffect(() => {
+    if (limits.maxTasks === null) setPlanNotice(null);
+  }, [plan, limits.maxTasks]);
 
   const isFormOpen = route.modal === "yeni-gorev";
   const showOrgMembers = route.modal === "uyeler";
@@ -183,10 +193,16 @@ export default function Home() {
 
   const fetchProjectActivity = async () => {
     if (!projectId) return;
+    // Plan bazlı geçmiş penceresi: Free 7 gün, Pro 90 gün, Business sınırsız.
+    const cutoffIso =
+      limits.historyDays === null
+        ? "1970-01-01T00:00:00.000Z"
+        : new Date(Date.now() - limits.historyDays * 24 * 60 * 60 * 1000).toISOString();
     const { data, error } = await supabase
       .from("activity_events")
       .select("id, actor_name, event_type, task_title, created_at")
       .eq("project_id", projectId)
+      .gte("created_at", cutoffIso)
       .order("created_at", { ascending: false })
       .limit(15);
 
@@ -275,6 +291,8 @@ export default function Home() {
       setUserId(null);
       setShowOnboarding(false);
       setShowTour(false);
+      setFounderNumber(null);
+      setFounderOnly(false);
       setCurrentUserFullName(null);
       return;
     }
@@ -284,17 +302,28 @@ export default function Home() {
 
       const { data: profile, error } = await supabase
         .from("profiles")
-        .select("onboarding_completed, terms_accepted_at, terms_version")
+        .select("onboarding_completed, terms_accepted_at, terms_version, founder_number, founder_welcome_seen")
         .eq("id", sessionUserId)
         .maybeSingle();
 
       if (!error && profile) {
+        const number =
+          typeof profile.founder_number === "number" ? profile.founder_number : null;
+        setFounderNumber(number);
+
         if (!profile.onboarding_completed) {
           setLegalOnly(false);
+          setFounderOnly(false);
           setShowOnboarding(true);
         } else if (!profile.terms_accepted_at || profile.terms_version !== LEGAL.termsVersion) {
           // Eski kullanıcı veya metin güncellendi: Kullanım Şartları'nı yeniden onaylat
           setLegalOnly(true);
+          setFounderOnly(false);
+          setShowOnboarding(true);
+        } else if (number && !profile.founder_welcome_seen) {
+          // Mevcut kurucu üyeye ilk girişte bir kez tebrik mesajını göster
+          setLegalOnly(false);
+          setFounderOnly(true);
           setShowOnboarding(true);
         }
       }
@@ -390,7 +419,7 @@ export default function Home() {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [session, organizationId, projectId]);
+  }, [session, organizationId, projectId, plan]);
 
   // Durum -> adres: kullanıcıyı doğru hash'e yönlendir
   useEffect(() => {
@@ -501,6 +530,17 @@ export default function Home() {
     e.preventDefault();
     if (!newTitle.trim()) return;
 
+    if (organizationId && limits.maxTasks !== null) {
+      const activeTaskCount = await countActiveTasks(organizationId);
+      if (activeTaskCount !== null && activeTaskCount >= limits.maxTasks) {
+        closeCurrentOverlay();
+        setPlanNotice(
+          `${plan === "FREE" ? "Free" : plan} planında en fazla ${limits.maxTasks} aktif görev olabilir. Sınırsız görev için Pro plana yükselt.`
+        );
+        return;
+      }
+    }
+
     closeCurrentOverlay();
 
     const columnTasks = tasks.filter((t) => t.status === "Yapılacaklar");
@@ -508,7 +548,7 @@ export default function Home() {
       ? Math.max(...columnTasks.map((t) => t.position))
       : 0;
 
-    await supabase.from("tasks").insert([
+    const { error: insertError } = await supabase.from("tasks").insert([
       {
         title: newTitle,
         status: "Yapılacaklar",
@@ -521,6 +561,17 @@ export default function Home() {
         project_id: projectId,
       },
     ]);
+    if (insertError) {
+      if (insertError.message?.includes("plan_limit_reached")) {
+        setPlanNotice(
+          `${plan === "FREE" ? "Free" : plan} planında en fazla ${limits.maxTasks} aktif görev olabilir. Sınırsız görev için Pro plana yükselt.`
+        );
+      } else {
+        console.error("Görev eklenemedi:", insertError.message);
+        setActionNotice("Görev eklenemedi, tekrar dene.");
+      }
+      return;
+    }
     setNewTitle("");
     setNewDescription("");
     setNewDueDate("");
@@ -730,8 +781,14 @@ export default function Home() {
         <WelcomeOnboarding
           userId={userId}
           legalOnly={legalOnly}
+          founderNumber={founderNumber}
+          founderOnly={founderOnly}
           onComplete={() => {
             setShowOnboarding(false);
+            if (founderOnly) {
+              setFounderOnly(false);
+              return;
+            }
             if (!legalOnly) setShowTour(true);
           }}
         />
@@ -758,6 +815,7 @@ export default function Home() {
                 <span className="text-[10px] bg-brand-soft text-brand font-bold px-2 py-0.5 rounded-full uppercase tracking-wide">
                   Canlı
                 </span>
+                <PlanBadge plan={plan} />
               </div>
               <p className="hidden sm:block text-xs text-ink-muted font-medium mt-0.5 truncate">
                 Görevlerinizi tek yerde yönetin.
@@ -823,6 +881,11 @@ export default function Home() {
         </header>
 
         <main id="icerik" className="max-w-[1400px] mx-auto p-4 md:p-8">
+          {planNotice && (
+            <div className="mb-4">
+              <PlanLimitNotice title="Görev limiti doldu" description={planNotice} />
+            </div>
+          )}
           <div data-tour="kanban" role="group" aria-label="Görev panosu" className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {COLUMNS.map((colTitle) => (
               <Column
@@ -836,7 +899,7 @@ export default function Home() {
           </div>
 
           <div className="mt-8">
-            <ActivityFeed events={projectActivity} />
+            <ActivityFeed events={projectActivity} rangeDays={limits.historyDays} />
           </div>
 
           {process.env.NODE_ENV === "development" && (

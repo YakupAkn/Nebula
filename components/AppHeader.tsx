@@ -7,9 +7,11 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 
 const NAV_ITEMS = [
   { href: "/", label: "Projeler" },
+  { href: "/plan", label: "Planım" },
   { href: "/members", label: "Üyeler" },
   { href: "/profile", label: "Profil" },
   { href: "/settings", label: "Ayarlar" },
+  { href: "/pricing", label: "Fiyatlandırma" },
 ] as const;
 
 export function DashboardLink() {

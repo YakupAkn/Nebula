@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useTheme } from 'next-themes';
 import { ThemeToggle } from './ThemeToggle';
 import { LandingKanban } from './LandingKanban';
+import { FounderQuotaCounter } from './FounderQuotaCounter';
 
 interface LandingPageProps {
   onStart: () => void;
@@ -167,7 +168,7 @@ export default function LandingPage({ onStart }: LandingPageProps) {
               isDark ? 'border-[#222] text-[#888]' : 'border-zinc-200 text-zinc-500'
             }`}
           >
-            Yazılım ve donanım ekipleri için
+            İlk 50 kurucu üyeye 1 yıl ücretsiz Pro
           </span>
 
           <h1 className="mx-auto mb-5 max-w-4xl text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl md:text-6xl">
@@ -183,6 +184,8 @@ export default function LandingPage({ onStart }: LandingPageProps) {
             Dağınık tabloları ve uzun toplantıları bırakın. Görevleri sürükleyin, ekibi aynı sayfada
             tutun, ilerlemeyi anında görün.
           </p>
+
+          <FounderQuotaCounter isDark={isDark} />
 
           <div className="mt-9 flex flex-col items-center gap-3 sm:mt-12">
             <button

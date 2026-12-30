@@ -1,0 +1,10 @@
+{
+  "mcp": {
+    "servers": {
+      "supabase": {
+        "type": "remote",
+        "url": "https://mcp.supabase.com/mcp?project_ref=wuggznusaygfmwnsuurk&read_only=true"
+      }
+    }
+  }
+}
